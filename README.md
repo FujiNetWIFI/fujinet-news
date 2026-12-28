@@ -9,7 +9,8 @@ Dec. 2024 - The server recently was updated to pull feeds from a new source, thi
 ## Clients
 
 ### Atari
-This is the original Atari client written in MADS by bocianu. Binaries are present in the repo
+Client using CC65, with proportional fonts. See [its README](clients/src/atari/README.md).
+After the original client, written in Mad Pascal by bocianu.
 
 ### CBM
 Clients using CC65

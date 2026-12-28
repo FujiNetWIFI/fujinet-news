@@ -1,7 +1,7 @@
 PRODUCT = news
 PLATFORMS += adam
 PLATFORMS += apple2
-PLATFORMS += atari-pas
+PLATFORMS += atari
 PLATFORMS += c16
 PLATFORMS += c64
 PLATFORMS += coco
@@ -95,7 +95,30 @@ LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
 ########################################
 # atari customization
 
-ATARI_HTTP_CLIENT = src/atari/http_client.xex
-EXECUTABLE_EXTRA_DEPS_ATARI-PAS = $(ATARI_HTTP_CLIENT)
-$(ATARI_HTTP_CLIENT): src/atari/http_client/http_client.asm
-	mads $^ -o:$@
+# propfont draws the proportional text: https://github.com/nwah/propfont
+PROPFONT_COMMIT = a98428b14e3a2ebaaefad69d98129f9a47b8aee8
+PROPFONT_DIR = $(CACHE_DIR)/propfont-$(PROPFONT_COMMIT)
+PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-atari.lib
+PROPFONT_URL = https://github.com/nwah/propfont/archive/$(PROPFONT_COMMIT).tar.gz
+
+CFLAGS_EXTRA_ATARI = -Cl
+EXTRA_INCLUDE_ATARI = $(PROPFONT_DIR)/src/cc65
+ASFLAGS_EXTRA_ATARI = --bin-include-dir src/atari/fonts
+EXTRA_C_DEPS_ATARI = $(PROPFONT_LIB)
+LIBS_EXTRA_ATARI = $(PROPFONT_LIB)
+
+# The OS puts the 8K bitmap at the top of memory, where cc65 would have its stack: go below
+# it and its display list, which start at $A036
+LDFLAGS_EXTRA_ATARI = -Wl -D,__RESERVED_MEMORY__=0x1BF0,-D,__STACKSIZE__=0x200 \
+  -m $(OBJ_DIR)/news.map
+
+$(PROPFONT_LIB):
+	mkdir -p $(CACHE_DIR)
+	curl -sSfL $(PROPFONT_URL) | tar -xz -C $(CACHE_DIR)
+	$(MAKE) -C $(PROPFONT_DIR) TARGET=atari
+
+# In front of the program goes a part that turns off BASIC before the rest loads
+atari/executable-post::
+	cl65 -t none -o $(OBJ_DIR)/nobasic.xex src/atari/loader/nobasic.s
+	cat $(OBJ_DIR)/nobasic.xex $(EXECUTABLE) > $(OBJ_DIR)/whole.xex
+	mv $(OBJ_DIR)/whole.xex $(EXECUTABLE)
