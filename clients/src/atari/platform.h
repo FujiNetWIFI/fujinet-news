@@ -4,6 +4,7 @@
 
 #define WIDTH           320
 #define PIXELS          8
+#define LINE_BYTES      40
 #define INK             0xFF
 #define PAPER           0
 
@@ -24,9 +25,15 @@
 /* The spinner, in irq.s */
 extern unsigned char spinning;
 #define busy(on)        (spinning = (on))
+#define READ_NEWS       network_read
 
 #define ENTER_KEY       "RETURN"
 #define BACK_KEY        "ESC"
+
+/* The menu's cells, in bytes, and the text next to its logo */
+#define CELL_WIDTH      12
+#define CELLS_LEFT      2
+#define TITLE_X         134
 
 #define HELP_X          156
 #define HELP_ROWS \

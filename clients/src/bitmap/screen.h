@@ -1,10 +1,11 @@
 /* The screen: a bar on top, a content area that is seven headlines or a page, and a bar at the
-   bottom. It has 192 lines of 40 bytes on every machine; platform.h says how wide it is. */
+   bottom. It has 192 lines on every machine; platform.h says how wide they are. */
 #ifndef SCREEN_H
 #define SCREEN_H
 
 /* Each machine's own:
      WIDTH, PIXELS          of a line, and in a byte
+     LINE_BYTES             in a line
      INK, PAPER             bytes with text's pixels, and the background's
      PAGE_MODE, BOX_MODE    pf_set_mode for the page, and for a box that stands out
      BAR_MODE, BAR_PAPER    the same for the bars
@@ -14,11 +15,13 @@
      PAGE_GAP               lines between the bar and a page's text
      busy(on)               shows that it is waiting for the network
      ENTER_KEY, BACK_KEY    what those keys are called
+     CELL_WIDTH, CELLS_LEFT, TITLE_X    where things go in the menu
+     READ_NEWS              network_read, or what to call in its place
      HELP_X, HELP_ROWS      the help page
+     SYSTEM                 the machine it runs on and its memory, if the Info page shows it
      ORIGINAL_NOTE          more on where the program comes from, if there is any */
 #include "platform.h"
 
-#define LINE_BYTES      40
 #define MARGIN          6       /* left and right of all text */
 #define TEXT_WIDTH      (WIDTH - 2 * MARGIN)
 
@@ -31,7 +34,7 @@
 
 #define NO_ITEM         0xFF
 
-/* in cc65/data.s, or the machine's own */
+/* in cc65/data.s and cmoc/fonts.asm */
 extern const unsigned char font_body[], font_bold[], font_small[], font_times[],
                            font_schoolbook[], font_logo[];
 

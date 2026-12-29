@@ -1,5 +1,7 @@
 #include <coco.h>
+#include "banks.h"
 #include "propfont.h"
+#include "invert.h"
 #include "screen.h"
 
 /* Two banks of 8K take the place of BASIC's ROMs, or rather of their copies in RAM. Nobody
@@ -9,8 +11,6 @@
 #define NEWS_SIZE       0x2000
 #define SCREEN          ((void *)0xE000)
 
-#define NEWS_BANK       0x31
-#define SCREEN_BANK     0x30
 #define EXTENDED_BASIC  0x3C
 #define SUPER_BASIC     0x3F
 
@@ -45,6 +45,7 @@ static unsigned char highlighted;
 
 char *news_memory(unsigned *size) {
     asm { orcc #$50 }           /* interrupts off, for good */
+    *(unsigned char *)0x71 = 0; /* the reset button starts BASIC afresh */
     BANK_8000 = NEWS_BANK;
     BANK_E000 = SCREEN_BANK;
     *size = NEWS_SIZE;
@@ -89,26 +90,10 @@ void set_theme(unsigned char number) {
         set_colors();
 }
 
-/* Invert an item, but not its first and last line, to keep it apart from the bars */
+/* All but its first and last line, to keep it apart from the bars */
 static void swap_item(unsigned char number) {
-    unsigned char *line;
-    unsigned words = (ITEM_HEIGHT - 2) * (LINE_BYTES / 2);
-
-    if (number == NO_ITEM)
-        return;
-    line = pf_line(CONTENT_TOP + number * ITEM_HEIGHT + 1);
-    asm {
-        pshs    y
-        ldx     :line
-        ldy     :words
-@next   ldd     ,x
-        coma
-        comb
-        std     ,x++
-        leay    -1,y
-        bne     @next
-        puls    y
-    }
+    if (number != NO_ITEM)
+        invert_lines(CONTENT_TOP + number * ITEM_HEIGHT + 1, ITEM_HEIGHT - 2);
 }
 
 void show_as_list(unsigned char selected) {

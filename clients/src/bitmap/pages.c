@@ -53,16 +53,35 @@ static const struct row info[] = {
     { "Original", "Mad Pascal client by bocianu" }
 };
 
+/* One more row makes them closer together */
+#ifdef SYSTEM
+#define INFO_TOP        14
+#define INFO_GAP        14
+#define TEXT_Y          (INFO_TOP + 2 * INFO_GAP)
+#else
+#define INFO_TOP        18
+#define INFO_GAP        18
+#define TEXT_Y          (INFO_TOP + INFO_GAP)
+#endif
+#define NOTE_GAP        12
+#define FONTS_Y         (TEXT_Y + NOTE_GAP + INFO_GAP)
+#define ORIGINAL_Y      (FONTS_Y + NOTE_GAP + INFO_GAP)
+#define INFO_X          76
+
 void show_info(void) {
     start("Info");
-    rows(info, 2, 18, 76);
-    text(76, 48, font_small, "github.com/nwah/propfont,  MIT License");
-    rows(info + 2, 1, 66, 76);
-    text(76, 78, font_small, "from the X Window System");
-    rows(info + 3, 1, 96, 76);
-
+    rows(info, 1, INFO_TOP, INFO_X);
+#ifdef SYSTEM
+    text(LEFT, INFO_TOP + INFO_GAP, font_bold, "System");
+    text(INFO_X, INFO_TOP + INFO_GAP, font_body, SYSTEM);
+#endif
+    rows(info + 1, 1, TEXT_Y, INFO_X);
+    text(INFO_X, TEXT_Y + NOTE_GAP, font_small, "github.com/nwah/propfont,  MIT License");
+    rows(info + 2, 1, FONTS_Y, INFO_X);
+    text(INFO_X, FONTS_Y + NOTE_GAP, font_small, "from the X Window System");
+    rows(info + 3, 1, ORIGINAL_Y, INFO_X);
 #ifdef ORIGINAL_NOTE
-    text(76, 108, font_small, ORIGINAL_NOTE);
+    text(INFO_X, ORIGINAL_Y + NOTE_GAP, font_small, ORIGINAL_NOTE);
 #endif
 
     fill(0, 122, LINE_BYTES, 1, 1);

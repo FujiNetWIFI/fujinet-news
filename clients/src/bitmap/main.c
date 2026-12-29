@@ -13,13 +13,10 @@
 #include "screen.h"
 #include "strings.h"
 
-/* The categories' cells, in bytes and lines */
+/* The categories' cells. platform.h has their width. */
 #define COLUMNS         3
-#define CELL_WIDTH      12
 #define CELL_HEIGHT     20
-#define CELLS_LEFT      2
 #define CELLS_TOP       104
-#define TITLE_X         134
 
 static char line[128];
 

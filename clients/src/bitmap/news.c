@@ -69,7 +69,7 @@ static const char *fetch(void) {
     busy(1);
     error = network_open(url, OPEN_MODE_HTTP_GET, OPEN_TRANS_NONE);
     if (error == FN_ERR_OK) {
-        length = network_read(url, (uint8_t *)buffer, part_size + FIELDS_SIZE - 1);
+        length = READ_NEWS(url, (uint8_t *)buffer, part_size + FIELDS_SIZE - 1);
         if (length < 0)
             error = -length;
     }

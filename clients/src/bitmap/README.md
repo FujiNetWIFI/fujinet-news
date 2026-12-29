@@ -1,25 +1,26 @@
 # FujiNews in proportional type
 
-The news reader for the Atari 8-bit, the Apple II and the CoCo 3. They share the code in this
-folder, and have their own screen and keyboard in `../atari`, `../apple2` and `../coco3`. After the Atari client that
+The news reader for the Atari 8-bit, the Apple II and the CoCo. They share the code in this
+folder, and have their own screen and keyboard in `../atari`, `../apple2`, `../coco2` and
+`../coco3`. After the Atari client that
 bocianu wrote in Mad Pascal, which is in this repository's history.
 
 In `clients/`:
 
     make atari      # r2r/atari/news.com, and news.atr to boot from
     make apple2     # r2r/apple2/news.a2s, and news.po to boot from
-    make coco       # r2r/coco/news.dsk, with news3.bin for the CoCo 3
+    make coco       # r2r/coco/news.dsk, for every CoCo
 
 The first build also downloads [propfont](https://github.com/nwah/propfont), at the version set in
 `clients/Makefile`.
 
-| | Atari | Apple II | CoCo 3 |
-|---|---|---|---|
-| Needs | 48K | 64K, ProDOS | 128K, HDB-DOS |
-| Compiler | cc65 | cc65 | cmoc |
-| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | GIME, 320x192 in two colors |
-| Highlights | colors, five themes | black on white, or white on black | inverted, five themes |
-| Fonts | five, and the ROM's | five | five |
+| | Atari | Apple II | CoCo 1 and 2 | CoCo 3 |
+|---|---|---|---|---|
+| Needs | 48K | 64K, ProDOS | 64K, HDB-DOS | 128K, HDB-DOS |
+| Compiler | cc65 | cc65 | cmoc | cmoc |
+| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | PMODE 4, 256x192 | GIME, 320x192 in two colors |
+| Highlights | colors, five themes | black on white, or white on black | inverted, four themes | inverted, five themes |
+| Fonts | five, and the ROM's | five | five | five |
 
 ## How it works
 
@@ -44,12 +45,25 @@ Apple II:
   from $0800.
 - On a color screen, hi-res text has colored edges. It is best in monochrome.
 
+All CoCos:
+
+- `newsload` on the disk starts the right program: `news3.bin` on a CoCo 3, `news2.bin` on a CoCo 1
+  or 2 with 64K, or the text client in `../coco`, `news.bin`, with 32K.
+- What the CoCo 2 and 3 share is in `cmoc`. Interrupts stay off, and `cmoc/input.c` reads the
+  keyboard. Quitting restarts BASIC.
+
+CoCo 1 and 2:
+
+- The screen is at $E000 and the news at $8000, in the RAM behind the ROMs (`memory.c`). The ROMs
+  only come back while HDB-DOS talks to the FujiNet. It can't write to that RAM, so what it reads
+  goes through a buffer below $8000.
+- On a color TV, text in PMODE 4 has colored edges.
+- The Info page can only guess between a CoCo 1 and 2, from the version of Color BASIC
+  (`system.c`): both came with 1.2, which it calls a CoCo 2.
+
 CoCo 3:
 
-- `newsload` on the disk starts `news3.bin` on a CoCo 3. A CoCo 1 or 2 gets the text client in
-  `../coco`, `news.bin`.
 - The screen is a bank of 8K at $E000 and the news is one at $8000, in place of BASIC (`screen.c`).
-  Interrupts stay off, and `input.c` reads the keyboard. Quitting restarts BASIC.
 - propfont draws in the CoCo 2's 256x192. `propfont-320.patch` makes its lines 40 bytes long and
   lets x go past 255. The makefile applies it to a copy.
 - The colors are made for an RGB monitor.
@@ -66,9 +80,9 @@ They were made from the BDF files like this, the number being the width of a spa
     python3 tools/bdf2pf.py ncenR10.bdf fonts/ncenR10.pf 3
 
 To add one to the Settings page, put it in `cc65/data.s`,
-`../coco3/fonts.asm`, `screen.h` and the tables in `fonts.c`. On the
+`cmoc/fonts.asm`, `screen.h` and the tables in `fonts.c`. On the
 Atari each takes about 1.2K from the memory for articles, which then come in more parts. The font
-from the ROM takes some only while it is in use. For the Apple II and the CoCo 3 the makefile
+from the ROM takes some only while it is in use. For the Apple II and the CoCo the makefile
 converts them all to propfont's formats for those.
 
 `fonts/logo.pf` is the FujiNet logo: `python3 tools/logo2pf.py tools/logo.fnt fonts/logo.pf`.

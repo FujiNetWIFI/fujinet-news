@@ -19,8 +19,9 @@ Clients using CC65
 Client using CC65, with proportional fonts. It shares most of its code with the Atari's.
 
 ### COCO
-Clients using cmoc: one with proportional fonts for the CoCo 3, which shares its code with the
-Atari and Apple ones, and a text one for the CoCo 1 and 2. The disk has both.
+Clients using cmoc: one with proportional fonts for the CoCo 3, and for a CoCo 1 or 2 with
+64K, which shares its code with the Atari and Apple ones, and a text one for 32K. The disk has all
+of them, and starts the right one.
 
 ### ADAM
 Client using z80 magic

@@ -71,23 +71,30 @@ LDFLAGS_EXTRA_VIC20 = -C src/vic20/cart.cfg
 ########################################
 # CoCo customization
 
-# There are two programs on the disk, and newsload runs the right one: news.bin for the CoCo 1
-# and 2, and news3.bin for the CoCo 3. The second is made by building this platform again with
-# PRODUCT=news3.
-NEWS3_BIN = r2r/coco/news3.bin
-ifeq ($(PRODUCT),news3)
-SRC_DIRS = src/bitmap src/coco3
-# It never goes back to BASIC, so it can take the memory and the stack that BASIC had
+# There are three programs on the disk, and newsload runs the right one:
+#   news3.bin  for the CoCo 3, with proportional fonts
+#   news2.bin  the same for a CoCo 1 or 2 with 64K
+#   news.bin   text, for those with 32K
+# The first two are made by building this platform again, with PRODUCT=news3 or news2.
+COCO_MODEL = $(patsubst news%,%,$(filter news2 news3,$(PRODUCT)))
+ifneq ($(COCO_MODEL),)
+SRC_DIRS = src/bitmap src/bitmap/cmoc src/coco$(COCO_MODEL)
+# They never go back to BASIC, so they can take the memory and the stack that BASIC had
 LDFLAGS_EXTRA_COCO = --org=0E00 --limit=7C00 --initial-s=7FFF
 else
 LDFLAGS_EXTRA_COCO = --org=2200 --limit=7E00
 
 NEWSLOAD_COCO = src/coco/newsload/newsload.c
 NEWSLOAD_BIN = r2r/coco/newsload.bin
-DISK_EXTRA_DEPS_COCO := src/coco/basic/autoexec.bas $(NEWSLOAD_BIN) $(NEWS3_BIN)
+NEWS2_BIN = r2r/coco/news2.bin
+NEWS3_BIN = r2r/coco/news3.bin
+DISK_EXTRA_DEPS_COCO := src/coco/basic/autoexec.bas $(NEWSLOAD_BIN) $(NEWS2_BIN) $(NEWS3_BIN)
 
 $(NEWSLOAD_BIN):: $(NEWSLOAD_COCO) | $(R2R_PD)
 	cmoc -o $@ $<
+
+$(NEWS2_BIN):: FORCE
+	$(MAKE) -f makefiles/platforms/coco.mk PRODUCT=news2 product
 
 $(NEWS3_BIN):: FORCE
 	$(MAKE) -f makefiles/platforms/coco.mk PRODUCT=news3 product
@@ -95,6 +102,7 @@ $(NEWS3_BIN):: FORCE
 coco/disk-post::
 	decb copy -t -0 src/coco/basic/autoexec.bas "$(DISK),AUTOEXEC.BAS"
 	decb copy -b -2 $(NEWSLOAD_BIN) "$(DISK),NEWSLOAD.BIN"
+	decb copy -b -2 $(NEWS2_BIN) "$(DISK),NEWS2.BIN"
 	decb copy -b -2 $(NEWS3_BIN) "$(DISK),NEWS3.BIN"
 endif
 
@@ -109,7 +117,7 @@ LDFLAGS_EXTRA_C16 = -C src/c16/c16.cfg
 LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
 
 ########################################
-# Atari, Apple II and CoCo 3: they share the client in src/bitmap
+# Atari, Apple II and CoCo: they share the client in src/bitmap
 
 # propfont draws the proportional text: https://github.com/nwah/propfont
 PROPFONT_COMMIT = a98428b14e3a2ebaaefad69d98129f9a47b8aee8
@@ -169,30 +177,37 @@ $(APPLE2_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefi
 	touch $@
 
 ########################################
-# CoCo 3 customization
+# CoCo customization for news2.bin and news3.bin
 
-ifeq ($(PRODUCT),news3)
-# propfont draws in the CoCo 2's 256x192. The patch makes that the CoCo 3's 320x192.
+ifneq ($(COCO_MODEL),)
+PROPFONT_COCO2 = $(PROPFONT_DIR)
 PROPFONT_COCO3 = $(PROPFONT_DIR)-coco3
-PROPFONT_COCO3_LIB = $(PROPFONT_COCO3)/build/libpropfont-coco.a
-$(PROPFONT_COCO3_LIB): src/coco3/propfont-320.patch | $(PROPFONT_DIR)/Makefile
+PROPFONT_COCO = $(PROPFONT_COCO$(COCO_MODEL))
+PROPFONT_COCO_LIB = $(PROPFONT_COCO)/build/libpropfont-coco.a
+
+$(PROPFONT_COCO2)/build/libpropfont-coco.a: | $(PROPFONT_DIR)/Makefile
+	$(MAKE) -C $(PROPFONT_COCO2) TARGET=coco
+
+# propfont draws in the CoCo 2's 256x192. The patch makes that the CoCo 3's 320x192.
+$(PROPFONT_COCO3)/build/libpropfont-coco.a: src/coco3/propfont-320.patch | $(PROPFONT_DIR)/Makefile
 	rm -rf $(PROPFONT_COCO3)
 	mkdir -p $(PROPFONT_COCO3)
 	cp -R $(PROPFONT_DIR)/Makefile $(PROPFONT_DIR)/src $(PROPFONT_COCO3)
 	patch -d $(PROPFONT_COCO3) -p1 < $<
 	$(MAKE) -C $(PROPFONT_COCO3) TARGET=coco
 
-EXTRA_INCLUDE_COCO = src/coco3 src/coco3/include src/bitmap $(PROPFONT_COCO3)/src/cmoc
-EXTRA_C_DEPS_COCO = $(PROPFONT_COCO3_LIB)
-LIBS_EXTRA_COCO = -L$(PROPFONT_COCO3)/build -lpropfont-coco
+EXTRA_INCLUDE_COCO = src/coco$(COCO_MODEL) src/bitmap src/bitmap/cmoc src/bitmap/cmoc/include \
+  $(PROPFONT_COCO)/src/cmoc
+EXTRA_C_DEPS_COCO = $(PROPFONT_COCO_LIB)
+LIBS_EXTRA_COCO = -L$(PROPFONT_COCO)/build -lpropfont-coco
 
 # The fonts by columns
-COCO3_FONTS = $(CACHE_DIR)/coco3-fonts
-EXTRA_ASM_DEPS_COCO = $(COCO3_FONTS)/done
-$(COCO3_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefile
-	mkdir -p $(COCO3_FONTS)
+COCO_FONTS = $(CACHE_DIR)/coco-fonts
+EXTRA_ASM_DEPS_COCO = $(COCO_FONTS)/done
+$(COCO_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefile
+	mkdir -p $(COCO_FONTS)
 	for f in $(wildcard src/bitmap/fonts/*.pf); do \
-	  python3 $(PROPFONT_DIR)/tools/pfcol.py $$f $(COCO3_FONTS)/$$(basename $$f) || exit 1; \
+	  python3 $(PROPFONT_DIR)/tools/pfcol.py $$f $(COCO_FONTS)/$$(basename $$f) || exit 1; \
 	done
 	touch $@
 endif

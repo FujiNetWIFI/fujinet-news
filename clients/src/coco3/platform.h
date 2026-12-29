@@ -4,6 +4,7 @@
 
 #define WIDTH           320
 #define PIXELS          8
+#define LINE_BYTES      40
 #define INK             0xFF
 #define PAPER           0
 
@@ -23,9 +24,15 @@
 #define ROM_FONT        0
 
 #define busy(on)
+#define READ_NEWS       network_read
 
 #define ENTER_KEY       "ENTER"
 #define BACK_KEY        "BREAK"
+
+/* The menu's cells, in bytes, and the text next to its logo */
+#define CELL_WIDTH      12
+#define CELLS_LEFT      2
+#define TITLE_X         134
 
 #define HELP_X          156
 #define HELP_ROWS \
@@ -37,6 +44,10 @@
     { "S",                      "settings, from the menu" }, \
     { "I",                      "about FujiNews, from the menu" }, \
     { "H",                      "this page, from the menu" }
+
+/* In system.c */
+const char *system_name(void);
+#define SYSTEM          system_name()
 
 #define ORIGINAL_NOTE   "CoCo client by Thomas Cherryhomes, Rich Stephens"
 
