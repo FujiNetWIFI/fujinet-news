@@ -113,7 +113,7 @@ static unsigned char load(unsigned part) {
 }
 
 void read_article(const char *article_id) {
-    unsigned char page = 0;
+    unsigned char page = 0, turned;
     unsigned part;
 
     strncpy(id, article_id, sizeof id - 1);
@@ -122,18 +122,21 @@ void read_article(const char *article_id) {
     if (!load(1))
         return;
     show_page(0);
+    /* No continue in the switch: see show_settings */
     for (;;) {
+        turned = 0;
         switch (get_input()) {
             case I_QUIT:
                 return;
             case I_THEME:
                 change_theme(1);
                 show_as_page();
-                continue;
+                break;
             case I_RIGHT:
             case I_DOWN:
             case I_SPACE:
             case I_ENTER:
+                turned = 1;
                 if (++page == page_count) {
                     page = 0;
                     if (article.parts > 1) {
@@ -145,6 +148,7 @@ void read_article(const char *article_id) {
                 break;
             case I_LEFT:
             case I_UP:
+                turned = 1;
                 if (page == 0) {
                     if (article.parts > 1) {
                         part = article.part == 1 ? article.parts : article.part - 1;
@@ -155,9 +159,8 @@ void read_article(const char *article_id) {
                 }
                 --page;
                 break;
-            default:
-                continue;
         }
-        show_page(page);
+        if (turned)
+            show_page(page);
     }
 }

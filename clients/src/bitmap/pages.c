@@ -136,41 +136,44 @@ void show_settings(void) {
     fill(0, RULE, LINE_BYTES, 1, 1);
     draw_settings(row);
     draw_sample();
+    /* No continue in the switch: cmoc 0.1.97 leaves it out, and goes on with the next case */
     for (;;) {
-        step = 1;
+        step = 0;
         switch (get_input()) {
             case I_QUIT:
             case I_ENTER:
                 status("Saving...", 0);
+                show_changes();
                 save_config();
                 return;
             case I_UP:
             case I_DOWN:
                 row ^= 1;
                 draw_settings(row);
-                continue;
+                break;
             case I_THEME:
                 change_theme(1);
                 show_as_page();
                 draw_settings(row);
-                continue;
+                break;
             case I_LEFT:
                 step = -1;
                 break;
             case I_RIGHT:
             case I_SPACE:
+                step = 1;
                 break;
-            default:
-                continue;
         }
-        if (row == 0) {
-            change_font(step);
-            draw_settings(row);
-            draw_sample();
-        } else {
-            change_theme(step);
-            show_as_page();
-            draw_settings(row);
+        if (step != 0) {
+            if (row == 0) {
+                change_font(step);
+                draw_settings(row);
+                draw_sample();
+            } else {
+                change_theme(step);
+                show_as_page();
+                draw_settings(row);
+            }
         }
     }
 }
