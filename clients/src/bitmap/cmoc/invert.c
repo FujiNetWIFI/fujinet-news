@@ -6,6 +6,7 @@ void invert_lines(unsigned char top, unsigned char lines) {
     unsigned char *line = pf_line(top);
     unsigned words = lines * (unsigned)(LINE_BYTES / 2);
 
+    changed(top, lines);
     asm {
         pshs    y
         ldx     :line

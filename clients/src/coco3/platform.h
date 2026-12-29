@@ -23,7 +23,9 @@
 #define THEME_LABEL     "Colors"
 #define ROM_FONT        0
 
-#define busy(on)
+/* propfont draws in a shadow of the screen: see screen.c */
+#define SHADOWED
+#define busy(on)        show_changes()
 #define READ_NEWS       network_read
 
 #define ENTER_KEY       "ENTER"

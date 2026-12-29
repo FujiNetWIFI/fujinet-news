@@ -66,7 +66,15 @@ CoCo 1 and 2:
 
 CoCo 3:
 
-- The screen is a bank of 8K at $E000 and the news is one at $8000, in place of BASIC (`screen.c`).
+- The screen has lines of 80 bytes, with room for four colors, though it has two. There is a mode
+  with two colors and lines of 40 bytes, and it looks right in an emulator, but the 1986 GIME
+  can't show it: it goes back 256 bytes after one line in 32. See
+  [gime-measurements](https://github.com/Frozenbeefpie/gime-measurements), section 8.
+- So everything is drawn in a shadow of the screen, with lines of 40 bytes, in a bank of 8K at
+  $E000. `show_changes` copies the lines that are new to the screen's own two banks, before the
+  client waits for a key or the network (`screen.c`, `spread.asm`). What writes to the shadow has
+  to tell `changed`.
+- The news is in a bank at $8000. All these banks take the place of BASIC.
 - propfont draws in the CoCo 2's 256x192. `propfont-320.patch` makes its lines 40 bytes long and
   lets x go past 255. The makefile applies it to a copy.
 - The colors are made for an RGB monitor.

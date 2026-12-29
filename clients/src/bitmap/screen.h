@@ -19,6 +19,7 @@
      CELL_WIDTH, CELLS_LEFT, TITLE_X    where things go in the menu
      READ_NEWS              network_read, or what to call in its place
      HELP_X, HELP_ROWS      the help page
+     SHADOWED               defined if what is drawn only shows after show_changes()
      SYSTEM                 the machine it runs on and its memory, if the Info page shows it
      ORIGINAL_NOTE          more on where the program comes from, if there is any */
 #include "platform.h"
@@ -49,6 +50,19 @@ void show_as_list(unsigned char selected);
 void show_as_page(void);
 /* Memory for the news, and its size. 0 if there isn't enough, after saying so. */
 char *news_memory(unsigned *size);
+
+/* Draw with propfont, and with SHADOWED, remember which lines are new. It is for whoever writes
+   to the screen to say so with changed, and for whoever waits to call show_changes. */
+#ifdef SHADOWED
+#define TALLEST_TEXT    16
+void changed(unsigned char top, unsigned char lines);
+void show_changes(void);
+void draw_text(int x, unsigned char y, const char *string);
+#else
+#define changed(top, lines)
+#define show_changes()
+#define draw_text(x, y, string) pf_draw(x, y, string)
+#endif
 
 /* In draw.c. Fill lines of the screen from byte column to column + bytes with ink or paper. */
 void fill(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,

@@ -29,7 +29,7 @@ static const char *body(const char *from, unsigned char y, unsigned char draw) {
     while (*from && y <= CONTENT_BOTTOM - body_height) {
         from = pf_wrap(line, sizeof line, from, TEXT_WIDTH);
         if (draw)
-            pf_draw(MARGIN, y, line);
+            draw_text(MARGIN, y, line);
         y += body_spacing;
         if (from[-1] == NEWLINE_CHAR)
             y += PARAGRAPH_GAP;
@@ -50,7 +50,7 @@ static unsigned char title(unsigned char draw) {
     while (*rest && lines != TITLE_LINES) {
         rest = pf_wrap(line, sizeof line, rest, TEXT_WIDTH);
         if (draw)
-            pf_draw(MARGIN, y, line);
+            draw_text(MARGIN, y, line);
         y += TITLE_SPACING;
         ++lines;
     }

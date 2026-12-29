@@ -1,5 +1,6 @@
 #include <coco.h>
 #include "input.h"
+#include "screen.h"
 
 /* The keyboard is read here, as BASIC's own routines are gone. A 0 in a column's bit selects it,
    and then the rows of its keys that are down are 0. */
@@ -60,6 +61,7 @@ static unsigned char read_key(void) {
 unsigned char get_input(void) {
     unsigned char now;
 
+    show_changes();
     for (;;) {
         next_frame();
         now = read_key();

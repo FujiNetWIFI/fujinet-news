@@ -102,10 +102,10 @@ static void draw_headline(unsigned char number) {
     pf_set_font(font_small);
     rest = pf_wrap(line, sizeof line, headlines[number].title, TEXT_WIDTH);
     if (rest == 0 || *rest == 0) {
-        pf_draw(MARGIN, y + 5, line);
+        draw_text(MARGIN, y + 5, line);
         return;
     }
-    pf_draw(MARGIN, y, line);
+    draw_text(MARGIN, y, line);
     rest = pf_wrap(line, sizeof line - 3, rest, TEXT_WIDTH);
     if (rest && *rest) {
         length = strlen(line);
@@ -113,7 +113,7 @@ static void draw_headline(unsigned char number) {
             strcpy(line + length, "...");
         } while (pf_text_width(line) > TEXT_WIDTH && --length);
     }
-    pf_draw(MARGIN, y + 11, line);
+    draw_text(MARGIN, y + 11, line);
 }
 
 static void select_headline(unsigned char number) {
