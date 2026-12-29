@@ -1,0 +1,78 @@
+propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates over 255
+
+--- a/src/cmoc/propfont.asm
++++ b/src/cmoc/propfont.asm
+@@ -14,7 +14,7 @@
+ PF_CORE equ     1
+         INCLUDE "propfont.inc"
+ 
+-STRIDE  equ 32
++STRIDE  equ 40
+ BIAS    equ 128                 ; makes the offsets of rows 0-7 fit in 8 bits
+ 
+ * The direct page. The 7 pages after it are the tables: page n has byte >> n, at
+@@ -144,11 +144,13 @@
+         rts
+ sc_ok   ldd     >pf_clip_r
+         subd    #1
+-        tfr     b,a
+-        lsra
+-        lsra
+-        lsra
+-        sta     >rcol
++        pshs    b
++        lsra                    ; column = x / 8, and x has 9 bits
++        rorb
++        lsrb
++        lsrb
++        stb     >rcol
++        puls    b
+         andb    #7
+         ldx     #endmask+1
+         ldb     b,x
+@@ -296,11 +298,13 @@
+         cmpd    >pf_clip_l      ; the left edge: the text's or the rectangle's
+         bge     dr_edge
+         ldd     >pf_clip_l
+-dr_edge tfr     b,a
++dr_edge pshs    b
+         lsra
+-        lsra
+-        lsra
+-        sta     <lcol
++        rorb
++        lsrb
++        lsrb
++        stb     <lcol
++        puls    b
+         andb    #7
+         ldx     #startmask
+         ldb     b,x
+--- a/src/cmoc/propfont.h
++++ b/src/cmoc/propfont.h
+@@ -1,4 +1,4 @@
+-/* propfont: fast proportional text for the CoCo's PMODE 4, 256x192 (cmoc) */
++/* propfont: fast proportional text for the CoCo 3's 320x192 in two colors (cmoc) */
+ #ifndef PROPFONT_H
+ #define PROPFONT_H
+ 
+@@ -7,7 +7,7 @@
+ #define PF_VERSION_MINOR  2
+ #define PF_VERSION_PATCH  1
+ 
+-#define PF_SCREEN_WIDTH   256
++#define PF_SCREEN_WIDTH   320
+ #define PF_SCREEN_HEIGHT  192
+ 
+ #define PF_OR      0  /* set text pixels, keep the background */
+--- a/src/cmoc/propfont.inc
++++ b/src/cmoc/propfont.inc
+@@ -6,7 +6,7 @@
+ PF_VERSION_MINOR equ 2
+ PF_VERSION_PATCH equ 1
+ 
+-PF_SCREEN_WIDTH  equ 256
++PF_SCREEN_WIDTH  equ 320
+ PF_SCREEN_HEIGHT equ 192
+ 
+         IFNDEF PF_CORE

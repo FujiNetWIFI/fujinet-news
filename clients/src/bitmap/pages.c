@@ -38,22 +38,22 @@ static void finish(void) {
     get_input();
 }
 
-void show_help(void) {
-    static const struct row help[] = { HELP_ROWS };
+static const struct row help[] = { HELP_ROWS };
 
+void show_help(void) {
     start("Help");
     rows(help, sizeof help / sizeof help[0], 24, HELP_X);
     finish();
 }
 
-void show_info(void) {
-    static const struct row info[] = {
-        { "Version",  VERSION ",  commit " GIT_VERSION },
-        { "Text",     "propfont " PF_VERSION " by Noah Burney" },
-        { "Fonts",    "Adobe Helvetica, Times, Schoolbook" },
-        { "Original", "Mad Pascal client by bocianu" }
-    };
+static const struct row info[] = {
+    { "Version",  VERSION ",  commit " GIT_VERSION },
+    { "Text",     "propfont " PF_VERSION " by Noah Burney" },
+    { "Fonts",    "Adobe Helvetica, Times, Schoolbook" },
+    { "Original", "Mad Pascal client by bocianu" }
+};
 
+void show_info(void) {
     start("Info");
     rows(info, 2, 18, 76);
     text(76, 48, font_small, "github.com/nwah/propfont,  MIT License");
@@ -105,7 +105,7 @@ void show_settings(void) {
     signed char step;
 
     start("Settings");
-    status("UP, DOWN: choose    LEFT, RIGHT: change", "ESC done");
+    status("UP, DOWN: choose    LEFT, RIGHT: change", BACK_KEY " done");
     text(LEFT, FONT_ROW + 2, font_bold, "Font");
     text(LEFT, COLORS_ROW + 2, font_bold, THEME_LABEL);
     fill(0, RULE, LINE_BYTES, 1, 1);

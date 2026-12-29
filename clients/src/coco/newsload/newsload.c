@@ -21,11 +21,13 @@ void runm(const char *filename)
 
 int main(void)
 {
+    initCoCoSupport();
     width(32);
     cls(1);
     printf("LOADING FUJINET NEWS...");
 
-    runm("NEWS");
+    // The CoCo 3 has a client of its own, with proportional fonts
+    runm(isCoCo3 ? "NEWS3" : "NEWS");
 
     return 0;
 }

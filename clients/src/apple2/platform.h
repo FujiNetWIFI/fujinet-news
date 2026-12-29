@@ -28,6 +28,9 @@ extern unsigned char paper;
 
 #define busy(on)
 
+#define ENTER_KEY       "RETURN"
+#define BACK_KEY        "ESC"
+
 #define HELP_X          146
 #define HELP_ROWS \
     { "Arrows, or A and Z",     "move, and turn pages" }, \

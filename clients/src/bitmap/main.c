@@ -36,7 +36,7 @@ static void draw_menu(unsigned char category) {
     show_as_page();
     clear_content();
     header("FujiNews " VERSION, 0);
-    status("RETURN select    H help    S settings    I info", "ESC quit");
+    status(ENTER_KEY " select    H help    S settings    I info", BACK_KEY " quit");
     draw_logo(16, 24);
     text(TITLE_X, 28, font_bold, "News reader client");
     text(TITLE_X, 41, font_body, "Original by bocianu");

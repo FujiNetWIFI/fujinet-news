@@ -25,6 +25,9 @@
 extern unsigned char spinning;
 #define busy(on)        (spinning = (on))
 
+#define ENTER_KEY       "RETURN"
+#define BACK_KEY        "ESC"
+
 #define HELP_X          156
 #define HELP_ROWS \
     { "Arrow keys or joystick", "move, and turn pages" }, \

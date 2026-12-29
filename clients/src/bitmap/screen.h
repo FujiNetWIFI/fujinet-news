@@ -13,6 +13,7 @@
      NEWLINE, NEWLINE_CHAR  what propfont starts a new line at, which isn't always '\n'
      PAGE_GAP               lines between the bar and a page's text
      busy(on)               shows that it is waiting for the network
+     ENTER_KEY, BACK_KEY    what those keys are called
      HELP_X, HELP_ROWS      the help page
      ORIGINAL_NOTE          more on where the program comes from, if there is any */
 #include "platform.h"
@@ -30,7 +31,7 @@
 
 #define NO_ITEM         0xFF
 
-/* in data.s */
+/* in cc65/data.s, or the machine's own */
 extern const unsigned char font_body[], font_bold[], font_small[], font_times[],
                            font_schoolbook[], font_logo[];
 

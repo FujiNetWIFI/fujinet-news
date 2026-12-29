@@ -88,7 +88,7 @@ static void show_page(unsigned char page) {
     }
     end = put_number(put(end, "Page "), page + 1);
     put_number(put(end, "/"), page_count);
-    status("SPACE next   ESC back", pages_text);
+    status("SPACE next   " BACK_KEY " back", pages_text);
     if (page == 0 && article.part == 1)
         title(1);
     body(pages[page], top_of(page), 1);

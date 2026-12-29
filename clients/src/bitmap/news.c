@@ -109,14 +109,16 @@ const char *get_headlines(unsigned char category, unsigned page) {
         ++item;
         ++headline_count;
     }
-    return headline_count ? 0 : "No headlines";
+    if (headline_count == 0)
+        return "No headlines";
+    return 0;
 }
 
 /* Make paragraphs of the article's text: one NEWLINE_CHAR between them, and one space between words.
    It only gets shorter, so it can stay where it is. */
 static void tidy(char *text) {
     char *to = text;
-    char gap = 0, c;
+    unsigned char gap = 0, c;
 
     for (; (c = *text) != 0; ++text) {
         if (c == LINE_FEED) {
@@ -152,5 +154,7 @@ const char *get_article(const char *id, unsigned part) {
         return bad_reply;
     article.text = field(FIELD_END);
     tidy((char *)article.text);
-    return *article.text ? 0 : "This article is empty";
+    if (*article.text == 0)
+        return "This article is empty";
+    return 0;
 }
