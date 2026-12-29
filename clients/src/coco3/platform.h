@@ -8,8 +8,8 @@
 #define INK             0xFF
 #define PAPER           0
 
-/* The whole screen has two colors, so what stands out is inverted: the bars, the box and the
-   highlighted headline */
+/* What stands out is inverted, and has a color of its own: the bars, the box and the highlighted
+   headline */
 #define PAGE_MODE       PF_COPY
 #define BOX_MODE        PF_INVERT
 #define BAR_MODE        PF_INVERT
@@ -30,6 +30,12 @@
 
 #define ENTER_KEY       "ENTER"
 #define BACK_KEY        "BREAK"
+
+/* The logo grows and there is a tune: see opening.c */
+void show_opening(void);
+void next_frame(void);
+unsigned char key_is_down(void);
+#define OPENING         show_opening()
 
 /* The menu's cells, in bytes, and the text next to its logo */
 #define CELL_WIDTH      12

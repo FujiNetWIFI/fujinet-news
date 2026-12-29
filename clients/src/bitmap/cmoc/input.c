@@ -34,6 +34,7 @@ static const struct key keys[] = {
 static unsigned char held;      /* the last key, while it is down */
 static unsigned char delay;
 
+#ifndef OPENING                 /* else the opening has it too */
 static void next_frame(void) {
     asm {
         lda     $FF02           clears the flag
@@ -41,6 +42,7 @@ static void next_frame(void) {
         bpl     @wait
     }
 }
+#endif
 
 static unsigned char read_key(void) {
     const struct key *key = keys;
@@ -57,6 +59,15 @@ static unsigned char read_key(void) {
     }
     return I_NONE;
 }
+
+#ifdef OPENING
+/* Is there a key down? get_input won't return this one. */
+unsigned char key_is_down(void) {
+    held = read_key();
+    delay = REPEAT_DELAY;
+    return held != I_NONE;
+}
+#endif
 
 unsigned char get_input(void) {
     unsigned char now;

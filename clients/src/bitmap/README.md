@@ -18,8 +18,8 @@ The first build also downloads [propfont](https://github.com/nwah/propfont), at 
 |---|---|---|---|---|
 | Needs | 48K | 64K, ProDOS | 32K, HDB-DOS | 128K, HDB-DOS |
 | Compiler | cc65 | cc65 | cmoc | cmoc |
-| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | PMODE 4, 256x192 | GIME, 320x192 in two colors |
-| Highlights | colors, five themes | black on white, or white on black | inverted, four themes | inverted, five themes |
+| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | PMODE 4, 256x192 | GIME, 320x192 in four colors |
+| Highlights | colors, five themes | black on white, or white on black | inverted, four themes | colors, five themes |
 | Fonts | five, and the ROM's | five | five, or three with 32K | five |
 
 ## How it works
@@ -66,17 +66,27 @@ CoCo 1 and 2:
 
 CoCo 3:
 
-- The screen has lines of 80 bytes, with room for four colors, though it has two. There is a mode
-  with two colors and lines of 40 bytes, and it looks right in an emulator, but the 1986 GIME
-  can't show it: it goes back 256 bytes after one line in 32. See
+- The screen has four colors and lines of 80 bytes. Don't use the GIME's modes with lines of 40
+  bytes: they look right in an emulator, but the 1986 GIME can't show them. It goes back 256 bytes
+  after one line in 32. See
   [gime-measurements](https://github.com/Frozenbeefpie/gime-measurements), section 8.
-- So everything is drawn in a shadow of the screen, with lines of 40 bytes, in a bank of 8K at
-  $E000. `show_changes` copies the lines that are new to the screen's own two banks, before the
-  client waits for a key or the network (`screen.c`, `spread.asm`). What writes to the shadow has
-  to tell `changed`.
+- Everything is drawn in a shadow of the screen, with two colors and lines of 40 bytes, in a bank
+  of 8K at $E000. `show_changes` copies the lines that are new to the screen's own two banks,
+  before the client waits for a key or the network (`screen.c`, `spread.asm`). What writes to the
+  shadow has to tell `changed`.
+- On the way to the screen, the bars, what is selected and the logo get the other two colors
+  (`tinted` and `logo_shown`).
 - The news is in a bank at $8000. All these banks take the place of BASIC.
 - propfont draws in the CoCo 2's 256x192. `propfont-320.patch` makes its lines 40 bytes long and
-  lets x go past 255. The makefile applies it to a copy.
+  lets x go past 255, and puts its tables where the disk's buffers were. The makefile applies it
+  to a copy.
+- The opening (`opening.c`) begins with the menu, and any key ends it. `zoom.asm` draws the logo at
+  any size, 6 to 10 times a second, and `tune.asm` plays three voices with the GIME's timer. For
+  that it takes all of the 64K that BASIC leaves free, and runs at 1.79 MHz.
+- `opening_data.asm` has where the logo is in each picture, and its colors. To change that, edit
+  `make_opening.py` and run
+
+      python3 make_opening.py ../bitmap/fonts/logo.pf > opening_data.asm
 - The colors are made for an RGB monitor.
 
 ## Fonts

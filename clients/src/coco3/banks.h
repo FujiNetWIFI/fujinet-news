@@ -6,4 +6,8 @@
 #define SHADOW_BANK     0x30    /* at $E000 */
 #define SCREEN_BANK     0x32    /* and the next: at $8000 while it is written */
 
+/* Only for the opening: another screen, and the logo's tables (zoom.asm) */
+#define SCREEN_2_BANK   0x34
+#define LOGO_BANK       0x36
+
 #endif

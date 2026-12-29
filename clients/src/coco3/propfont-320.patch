@@ -1,17 +1,27 @@
-propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates over 255
+propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates over 255. Its
+tables are where the disk's buffers were, from $0600 to $0DFF.
 
 --- a/src/cmoc/propfont.asm
 +++ b/src/cmoc/propfont.asm
-@@ -14,7 +14,7 @@
- PF_CORE equ     1
-         INCLUDE "propfont.inc"
+@@ -19,7 +19,7 @@
+ PF_TABLES equ   2               ; K of shift tables, rounded up: 2 or 0
+         ENDC
  
 -STRIDE  equ 32
 +STRIDE  equ 40
  BIAS    equ 128                 ; makes the offsets of rows 0-7 fit in 8 bits
  
  * The direct page. The 7 pages after it are the tables: page n has byte >> n, at
-@@ -144,11 +144,13 @@
+@@ -91,7 +91,7 @@
+ rmask   rmb     1
+ pf_i_dpage
+ dpage   rmb     1               ; page of the direct page
+-work    rmb     WORK+255        ; used from the first page boundary
++work    equ     $0600           ; the disk's buffers, which must begin a page
+         ENDSECTION
+ 
+         SECTION code
+@@ -155,11 +155,13 @@
          rts
  sc_ok   ldd     >pf_clip_r
          subd    #1
@@ -30,7 +40,7 @@ propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates o
          andb    #7
          ldx     #endmask+1
          ldb     b,x
-@@ -296,11 +298,13 @@
+@@ -307,11 +309,13 @@
          cmpd    >pf_clip_l      ; the left edge: the text's or the rectangle's
          bge     dr_edge
          ldd     >pf_clip_l
@@ -57,8 +67,8 @@ propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates o
  #define PROPFONT_H
  
 @@ -7,7 +7,7 @@
- #define PF_VERSION_MINOR  2
- #define PF_VERSION_PATCH  1
+ #define PF_VERSION_MINOR  3
+ #define PF_VERSION_PATCH  0
  
 -#define PF_SCREEN_WIDTH   256
 +#define PF_SCREEN_WIDTH   320
@@ -68,8 +78,8 @@ propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates o
 --- a/src/cmoc/propfont.inc
 +++ b/src/cmoc/propfont.inc
 @@ -6,7 +6,7 @@
- PF_VERSION_MINOR equ 2
- PF_VERSION_PATCH equ 1
+ PF_VERSION_MINOR equ 3
+ PF_VERSION_PATCH equ 0
  
 -PF_SCREEN_WIDTH  equ 256
 +PF_SCREEN_WIDTH  equ 320

@@ -205,6 +205,10 @@ int main(void) {
     }
     load_config();
     screen_on();
+#ifdef OPENING
+    draw_menu(category);
+    OPENING;
+#endif
     while (choose_category(&category)) {
         browse(category);
         save_config();

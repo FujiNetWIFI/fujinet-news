@@ -20,6 +20,7 @@
      READ_NEWS              network_read, or what to call in its place
      HELP_X, HELP_ROWS      the help page
      SHADOWED               defined if what is drawn only shows after show_changes()
+     OPENING                what to do once, after the menu is first shown, if anything
      SYSTEM                 the machine it runs on and its memory, if the Info page shows it
      ORIGINAL_NOTE          more on where the program comes from, if there is any */
 #include "platform.h"
@@ -58,10 +59,18 @@ char *news_memory(unsigned *size);
 void changed(unsigned char top, unsigned char lines);
 void show_changes(void);
 void draw_text(int x, unsigned char y, const char *string);
+/* It also adds colors: to what is ink in a part of the screen, and to the logo */
+#define TINT_PICKED     1
+#define TINT_BAR        2
+void tinted(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
+            unsigned char color);
+void logo_shown(unsigned char top);                 /* 0: no more */
 #else
 #define changed(top, lines)
 #define show_changes()
 #define draw_text(x, y, string) pf_draw(x, y, string)
+#define tinted(column, top, bytes, lines, color)
+#define logo_shown(top)
 #endif
 
 /* In draw.c. Fill lines of the screen from byte column to column + bytes with ink or paper. */
