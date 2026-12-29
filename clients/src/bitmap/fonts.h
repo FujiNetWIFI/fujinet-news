@@ -2,7 +2,9 @@
 #ifndef FONTS_H
 #define FONTS_H
 
-#define FONTS           6
+#include "platform.h"
+
+#define FONTS           (5 + ROM_FONT)
 
 extern const char *const font_names[FONTS];
 

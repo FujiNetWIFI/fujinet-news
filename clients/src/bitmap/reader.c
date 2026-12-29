@@ -31,7 +31,7 @@ static const char *body(const char *from, unsigned char y, unsigned char draw) {
         if (draw)
             pf_draw(MARGIN, y, line);
         y += body_spacing;
-        if (from[-1] == '\n')
+        if (from[-1] == NEWLINE_CHAR)
             y += PARAGRAPH_GAP;
     }
     return from;
@@ -57,13 +57,13 @@ static unsigned char title(unsigned char draw) {
     if (draw) {
         put_part(put(put_part(line, article.source, 40), ",  "), article.date, 16);
         text(MARGIN, y, font_small, line);
-        fill(0, y + SMALL_SPACING + 1, LINE_BYTES, 1, 0xFF);
+        fill(0, y + SMALL_SPACING + 1, LINE_BYTES, 1, 1);
     }
     return y + SMALL_SPACING + 5;
 }
 
 static unsigned char top_of(unsigned char page) {
-    return page == 0 && article.part == 1 ? body_top : CONTENT_TOP + 1;
+    return page == 0 && article.part == 1 ? body_top : CONTENT_TOP + PAGE_GAP;
 }
 
 static void find_pages(void) {

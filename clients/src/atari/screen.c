@@ -1,6 +1,8 @@
 #include <atari.h>
 #include <peekpoke.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "propfont.h"
 #include "screen.h"
 
@@ -24,6 +26,13 @@ extern unsigned char *spinner_at;
 void irq_on(void);
 void irq_off(void);
 
+/* Memory for the news, in bytes */
+#define NEWS_MOST       8500
+#define NEWS_LEAST      1500
+#define MALLOC_OWN      16
+
+static const char no_memory[] = "FujiNews needs more memory\n";
+
 struct theme {
     unsigned char border;
     unsigned char bar_bg, bar_fg;
@@ -45,13 +54,6 @@ const char *const theme_names[THEMES] = { "Blue", "Night", "Paper", "Green", "Am
 
 static const struct theme *theme = themes;
 static unsigned char *dl;
-
-static const unsigned char logo_map[4][13] = {
-    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x5A, 0x5B, 0x5C, 0x00, 0x00, 0x00, 0x00, 0x00 },
-    { 0x40, 0x41, 0x42, 0x43, 0x44, 0x54, 0x55, 0x56, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E },
-    { 0x45, 0x46, 0x47, 0x48, 0x49, 0x57, 0x58, 0x59, 0x4F, 0x50, 0x51, 0x52, 0x53 },
-    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5D, 0x5E, 0x5F, 0x00, 0x00, 0x00, 0x00 }
-};
 
 /* Lines first to last - 1. ANTIC can't count past a 4K boundary, so it gets the address again
    there. GRAPHICS 8 puts the boundary at the start of a line. */
@@ -143,58 +145,18 @@ void show_as_page(void) {
     color_zones(theme->page_bg, theme->page_fg);
 }
 
-void clear_content(void) {
-    memset(pf_line(CONTENT_TOP), 0, (CONTENT_BOTTOM - CONTENT_TOP) * LINE_BYTES);
-}
+char *news_memory(unsigned *size) {
+    unsigned most = _heapmaxavail();
+    char *memory = 0;
 
-void fill(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
-          unsigned char value) {
-    unsigned char *at = pf_line(top) + column;
-
-    for (; lines; --lines) {
-        memset(at, value, bytes);
-        at += LINE_BYTES;
+    if (most > NEWS_MOST)
+        most = NEWS_MOST;
+    if (most >= NEWS_LEAST) {
+        most -= MALLOC_OWN;
+        memory = malloc(most);
+        *size = most;
     }
-}
-
-void text(int x, unsigned char y, const void *font, const char *string) {
-    pf_set_font(font);
-    pf_draw(x, y, string);
-}
-
-static void bar(unsigned char top, const void *font, const char *left, const char *right) {
-    memset(pf_line(top), 0, BAR_HEIGHT * LINE_BYTES);
-    text(MARGIN, top + 1, font, left);
-    if (right) {
-        pf_set_font(font_small);
-        pf_draw(WIDTH - MARGIN - pf_text_width(right), top + 1, right);
-    }
-}
-
-void header(const char *left, const char *right) {
-    bar(0, font_bold, left, right);
-}
-
-void status(const char *left, const char *right) {
-    bar(STATUS_TOP, font_small, left, right);
-}
-
-void draw_logo(unsigned char column, unsigned char top) {
-    unsigned char row, col, line;
-    unsigned char *at = pf_line(top) + column;
-
-    for (row = 0; row != 4; ++row) {
-        for (col = 0; col != 13; ++col) {
-            unsigned char c = logo_map[row][col];
-            const unsigned char *from = logo_chars + (c - 0x40) * 8;
-            unsigned char *to = at + col;
-            if (c == 0)
-                continue;
-            for (line = 0; line != 8; ++line) {
-                *to = *from++;
-                to += LINE_BYTES;
-            }
-        }
-        at += 8 * LINE_BYTES;
-    }
+    if (!memory)
+        write(STDOUT_FILENO, no_memory, sizeof no_memory - 1);
+    return memory;
 }

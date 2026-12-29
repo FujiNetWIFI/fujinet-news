@@ -1,0 +1,63 @@
+# FujiNews in proportional type
+
+The news reader for the Atari 8-bit and the Apple II. They share the code in this folder, and
+have their own screen and keyboard in `../atari` and `../apple2`. After the Atari client that
+bocianu wrote in Mad Pascal, which is in this repository's history.
+
+In `clients/`:
+
+    make atari      # r2r/atari/news.com, and news.atr to boot from
+    make apple2     # r2r/apple2/news.a2s, and news.po to boot from
+
+The first build also downloads [propfont](https://github.com/nwah/propfont), at the version set in
+`clients/Makefile`.
+
+| | Atari | Apple II |
+|---|---|---|
+| Needs | 48K | 64K, ProDOS |
+| Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 |
+| Highlights | colors, five themes | black on white, or white on black |
+| Fonts | five, and the ROM's | five |
+
+## How it works
+
+- `platform.h` in each machine's folder has its sizes, keys for the help page, and so on.
+  `screen.h` here lists what a new machine has to have.
+- Articles are asked for with `t=cr` and `ps=<size>x1`, which gives a part of the text as big as
+  the buffer, with its paragraphs. Lines and pages are made here (`reader.c`).
+- The FujiNet keeps the theme and the font in app key B0C1/02/C0. The old Atari client's key has
+  only the theme, and either can read the other's.
+- The Info page shows the commit that the program was built from, with a `*` if there were
+  changes since. So commit first, then build a release.
+
+Atari:
+
+- Display list interrupts color nine zones of the screen: two bars, and seven headlines or a
+  page (`screen.c`, `irq.s`).
+- `loader/nobasic.s` goes in front of the program and turns off BASIC, whose memory it needs.
+
+Apple II:
+
+- The program is above the hi-res page, from $4000 to ProDOS at $BF00. The news is below it,
+  from $0800.
+- On a color screen, hi-res text has colored edges. It is best in monochrome.
+
+## Fonts
+
+`fonts/*.pf` are Adobe Helvetica, Times and New Century Schoolbook from X.Org's `font-adobe-75dpi`; `fonts/COPYING` is their license.
+They were made from the BDF files like this, the number being the width of a space:
+
+    python3 tools/bdf2pf.py helvR10.bdf fonts/helvR10.pf 3    # articles
+    python3 tools/bdf2pf.py helvB10.bdf fonts/helvB10.pf 4    # titles
+    python3 tools/bdf2pf.py helvR08.bdf fonts/helvR08.pf 3    # headlines and bars
+    python3 tools/bdf2pf.py timR10.bdf fonts/timR10.pf 3
+    python3 tools/bdf2pf.py ncenR10.bdf fonts/ncenR10.pf 3
+
+To add one to the Settings page, put it in `data.s`, `screen.h` and the tables in `fonts.c`. On the
+Atari each takes about 1.2K from the memory for articles, which then come in more parts. The font
+from the ROM takes some only while it is in use. For the Apple II the makefile converts them all
+to propfont's format for 7 pixels in a byte.
+
+`fonts/logo.pf` is the FujiNet logo: `python3 tools/logo2pf.py tools/logo.fnt fonts/logo.pf`.
+
+propfont is by Noah Burney, and `LICENSE.propfont` is its license.

@@ -1,0 +1,61 @@
+/* The screen: a bar on top, a content area that is seven headlines or a page, and a bar at the
+   bottom. It has 192 lines of 40 bytes on every machine; platform.h says how wide it is. */
+#ifndef SCREEN_H
+#define SCREEN_H
+
+/* Each machine's own:
+     WIDTH, PIXELS          of a line, and in a byte
+     INK, PAPER             bytes with text's pixels, and the background's
+     PAGE_MODE, BOX_MODE    pf_set_mode for the page, and for a box that stands out
+     BAR_MODE, BAR_PAPER    the same for the bars
+     THEMES, THEME_LABEL    how many, and what to call them
+     ROM_FONT               1 if there is a font in ROM to use, or 0
+     NEWLINE, NEWLINE_CHAR  what propfont starts a new line at, which isn't always '\n'
+     PAGE_GAP               lines between the bar and a page's text
+     busy(on)               shows that it is waiting for the network
+     HELP_X, HELP_ROWS      the help page
+     ORIGINAL_NOTE          more on where the program comes from, if there is any */
+#include "platform.h"
+
+#define LINE_BYTES      40
+#define MARGIN          6       /* left and right of all text */
+#define TEXT_WIDTH      (WIDTH - 2 * MARGIN)
+
+#define BAR_HEIGHT      12
+#define ITEMS           7
+#define ITEM_HEIGHT     24
+#define CONTENT_TOP     BAR_HEIGHT
+#define CONTENT_BOTTOM  (CONTENT_TOP + ITEMS * ITEM_HEIGHT)
+#define STATUS_TOP      CONTENT_BOTTOM
+
+#define NO_ITEM         0xFF
+
+/* in data.s */
+extern const unsigned char font_body[], font_bold[], font_small[], font_times[],
+                           font_schoolbook[], font_logo[];
+
+/* In each machine's screen.c */
+extern const char *const theme_names[THEMES];
+void screen_on(void);
+void screen_off(void);
+void set_theme(unsigned char number);
+/* Show the content as items of a list, one of them highlighted, or as a page (NO_ITEM) */
+void show_as_list(unsigned char selected);
+void show_as_page(void);
+/* Memory for the news, and its size. 0 if there isn't enough, after saying so. */
+char *news_memory(unsigned *size);
+
+/* In draw.c. Fill lines of the screen from byte column to column + bytes with ink or paper. */
+void fill(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
+          unsigned char ink);
+void clear_content(void);
+void text(int x, unsigned char y, const void *font, const char *string);
+/* Text in the middle of a box, which stands out if it is selected */
+void box(unsigned char column, unsigned char top, unsigned char bytes, unsigned char lines,
+         const char *string, unsigned char selected);
+/* The bars: a new text on the left, and one on the right (0: none) */
+void header(const char *left, const char *right);
+void status(const char *left, const char *right);
+void draw_logo(int x, unsigned char top);
+
+#endif
