@@ -67,13 +67,13 @@ int main(void)
     cls(1);
     printf("LOADING FUJINET NEWS...");
 
-    // Proportional fonts for the CoCo 3, and for the others if they have 64K. Else the text client.
+    // All of these have proportional fonts. NEWS, the text client, is on the disk too.
     if (isCoCo3)
         runm("NEWS3");
     else if (has64K())
         runm("NEWS2");
     else
-        runm("NEWS");
+        runm("NEWS32");
 
     return 0;
 }

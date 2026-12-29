@@ -4,7 +4,7 @@
    this is: 1.0 and 1.1 came in the CoCo 1, and 1.3 in the CoCo 2. Both had 1.2. */
 #define MINOR_VERSION   (*(char *)0xA155)
 
-static char name[] = "CoCo 1, 64K RAM, BASIC 1.0";
+static char name[] = "CoCo 1, " RAM " RAM, BASIC 1.0";
 #define MODEL           5
 #define VERSION_END     25
 

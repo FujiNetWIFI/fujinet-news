@@ -10,6 +10,7 @@
      PAGE_MODE, BOX_MODE    pf_set_mode for the page, and for a box that stands out
      BAR_MODE, BAR_PAPER    the same for the bars
      THEMES, THEME_LABEL    how many, and what to call them
+     FEW_FONTS              defined if there is only room for Helvetica
      ROM_FONT               1 if there is a font in ROM to use, or 0
      NEWLINE, NEWLINE_CHAR  what propfont starts a new line at, which isn't always '\n'
      PAGE_GAP               lines between the bar and a page's text

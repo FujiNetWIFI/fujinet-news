@@ -16,11 +16,11 @@ The first build also downloads [propfont](https://github.com/nwah/propfont), at 
 
 | | Atari | Apple II | CoCo 1 and 2 | CoCo 3 |
 |---|---|---|---|---|
-| Needs | 48K | 64K, ProDOS | 64K, HDB-DOS | 128K, HDB-DOS |
+| Needs | 48K | 64K, ProDOS | 32K, HDB-DOS | 128K, HDB-DOS |
 | Compiler | cc65 | cc65 | cmoc | cmoc |
 | Screen | GRAPHICS 8, 320x192 | hi-res, 280x192 | PMODE 4, 256x192 | GIME, 320x192 in two colors |
 | Highlights | colors, five themes | black on white, or white on black | inverted, four themes | inverted, five themes |
-| Fonts | five, and the ROM's | five | five | five |
+| Fonts | five, and the ROM's | five | five, or three with 32K | five |
 
 ## How it works
 
@@ -47,16 +47,19 @@ Apple II:
 
 All CoCos:
 
-- `newsload` on the disk starts the right program: `news3.bin` on a CoCo 3, `news2.bin` on a CoCo 1
-  or 2 with 64K, or the text client in `../coco`, `news.bin`, with 32K.
+- `newsload` on the disk starts the right program: `news3.bin` on a CoCo 3, and on a CoCo 1 or 2
+  `news2.bin` with 64K, or `news32.bin` with 32K. The text client in `../coco` is there too:
+  `LOADM"NEWS":EXEC`.
 - What the CoCo 2 and 3 share is in `cmoc`. Interrupts stay off, and `cmoc/input.c` reads the
   keyboard. Quitting restarts BASIC.
 
 CoCo 1 and 2:
 
-- The screen is at $E000 and the news at $8000, in the RAM behind the ROMs (`memory.c`). The ROMs
-  only come back while HDB-DOS talks to the FujiNet. It can't write to that RAM, so what it reads
-  goes through a buffer below $8000.
+- With 64K (`ram64`), the screen is at $E000 and the news at $8000, in the RAM behind the ROMs. The
+  ROMs only come back while HDB-DOS talks to the FujiNet. It can't write to that RAM, so what it
+  reads goes through a buffer below $8000.
+- With 32K (`ram32`), the screen is at $0600, where the disk buffers were, then come the program and
+  4K for the news. To fit, it has only Helvetica, and propfont's version without shift tables.
 - On a color TV, text in PMODE 4 has colored edges.
 - The Info page can only guess between a CoCo 1 and 2, from the version of Color BASIC
   (`system.c`): both came with 1.2, which it calls a CoCo 2.

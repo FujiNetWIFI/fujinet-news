@@ -1,7 +1,6 @@
 #include <coco.h>
 #include "propfont.h"
 #include "invert.h"
-#include "memory.h"
 #include "screen.h"
 
 /* The SAM has two addresses for each of its bits: writing to the first clears it, and to the
@@ -35,7 +34,7 @@ static unsigned char highlighted;
 
 char *news_memory(unsigned *size) {
     find_system();
-    roms_off();
+    take_memory();
     *(unsigned char *)0x71 = 0; /* the reset button starts BASIC afresh */
     *size = NEWS_SIZE;
     paper = papers[0];
@@ -70,7 +69,7 @@ void screen_on(void) {
 
 /* Does not return: BASIC starts again */
 void screen_off(void) {
-    roms_on();
+    give_memory_back();
     coldStart();
 }
 

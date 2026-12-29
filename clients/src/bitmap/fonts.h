@@ -4,7 +4,13 @@
 
 #include "platform.h"
 
-#define FONTS           (5 + ROM_FONT)
+/* platform.h defines FEW_FONTS if there is no room for Times and Schoolbook */
+#ifdef FEW_FONTS
+#define SERIF_FONTS     0
+#else
+#define SERIF_FONTS     2
+#endif
+#define FONTS           (3 + SERIF_FONTS + ROM_FONT)
 
 extern const char *const font_names[FONTS];
 

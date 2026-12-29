@@ -1,7 +1,6 @@
 #include <coco.h>
 #include "fujinet-network.h"
 #include "memory.h"
-#include "platform.h"
 
 /* Writing anything to $FFDE turns the ROMs on, and to $FFDF, off */
 
@@ -36,7 +35,7 @@ static asm void rom_write(void) {
 }
 
 /* In assembly, as cmoc doesn't read back what it has just written */
-void roms_off(void) {
+void take_memory(void) {
     unsigned char had_roms = 0;
 
     asm {
@@ -55,7 +54,7 @@ void roms_off(void) {
     }
 }
 
-void roms_on(void) {
+void give_memory_back(void) {
     asm { sta $FFDE }
 }
 

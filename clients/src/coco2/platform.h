@@ -1,4 +1,4 @@
-/* The CoCo 1 and 2 with 64K: see ../bitmap/screen.h */
+/* The CoCo 1 and 2: see ../bitmap/screen.h */
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
@@ -27,9 +27,8 @@ extern unsigned char paper;
 
 #define busy(on)
 
-/* In memory.c, as the FujiNet can't write where the news goes */
-int read_news(const char *url, unsigned char *to, unsigned size);
-#define READ_NEWS       read_news
+/* In ram64 or ram32: where things are, READ_NEWS, and how many fonts there is room for */
+#include "memory.h"
 
 #define ENTER_KEY       "ENTER"
 #define BACK_KEY        "BREAK"

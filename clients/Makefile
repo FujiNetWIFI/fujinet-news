@@ -71,39 +71,46 @@ LDFLAGS_EXTRA_VIC20 = -C src/vic20/cart.cfg
 ########################################
 # CoCo customization
 
-# There are three programs on the disk, and newsload runs the right one:
-#   news3.bin  for the CoCo 3, with proportional fonts
-#   news2.bin  the same for a CoCo 1 or 2 with 64K
-#   news.bin   text, for those with 32K
-# The first two are made by building this platform again, with PRODUCT=news3 or news2.
-COCO_MODEL = $(patsubst news%,%,$(filter news2 news3,$(PRODUCT)))
-ifneq ($(COCO_MODEL),)
-SRC_DIRS = src/bitmap src/bitmap/cmoc src/coco$(COCO_MODEL)
-# They never go back to BASIC, so they can take the memory and the stack that BASIC had
-LDFLAGS_EXTRA_COCO = --org=0E00 --limit=7C00 --initial-s=7FFF
+# There are four programs on the disk. newsload runs one of these, with proportional fonts:
+#   news3.bin   for the CoCo 3
+#   news2.bin   for a CoCo 1 or 2 with 64K
+#   news32.bin  for a CoCo 1 or 2 with 32K
+# They are made by building this platform again, with PRODUCT=news3 and so on. The fourth is
+# news.bin, the text client, which can be started with LOADM"NEWS":EXEC.
+NEWS_BITMAP = news3 news2 news32
+COCO_BITMAP = $(filter $(NEWS_BITMAP),$(PRODUCT))
+ifneq ($(COCO_BITMAP),)
+COCO_DIRS_news3 = src/coco3 src/bitmap/cmoc/serif
+COCO_DIRS_news2 = src/coco2 src/coco2/ram64 src/bitmap/cmoc/serif
+COCO_DIRS_news32 = src/coco2 src/coco2/ram32
+SRC_DIRS = src/bitmap src/bitmap/cmoc $(COCO_DIRS_$(PRODUCT))
+# Only the text client needs this, and looking for its latest version takes a request to GitHub
+HIRESTXT_LIB = __UNDEFINED__
+# They never go back to BASIC, so they can take the memory and the stack that BASIC had.
+# news32 has its screen below it, and the news above.
+NEWS32_END = 6C80
+LDFLAGS_EXTRA_COCO = $(if $(filter news32,$(PRODUCT)),--org=1E00 --limit=$(NEWS32_END),--org=0E00 --limit=7C00)
+CFLAGS_EXTRA_COCO = --initial-s=7FFF
 else
 LDFLAGS_EXTRA_COCO = --org=2200 --limit=7E00
 
 NEWSLOAD_COCO = src/coco/newsload/newsload.c
 NEWSLOAD_BIN = r2r/coco/newsload.bin
-NEWS2_BIN = r2r/coco/news2.bin
-NEWS3_BIN = r2r/coco/news3.bin
-DISK_EXTRA_DEPS_COCO := src/coco/basic/autoexec.bas $(NEWSLOAD_BIN) $(NEWS2_BIN) $(NEWS3_BIN)
+NEWS_BITMAP_BINS = $(NEWS_BITMAP:%=r2r/coco/%.bin)
+DISK_EXTRA_DEPS_COCO := src/coco/basic/autoexec.bas $(NEWSLOAD_BIN) $(NEWS_BITMAP_BINS)
 
 $(NEWSLOAD_BIN):: $(NEWSLOAD_COCO) | $(R2R_PD)
 	cmoc -o $@ $<
 
-$(NEWS2_BIN):: FORCE
-	$(MAKE) -f makefiles/platforms/coco.mk PRODUCT=news2 product
-
-$(NEWS3_BIN):: FORCE
-	$(MAKE) -f makefiles/platforms/coco.mk PRODUCT=news3 product
+$(NEWS_BITMAP_BINS): r2r/coco/%.bin: FORCE
+	$(MAKE) -f makefiles/platforms/coco.mk PRODUCT=$* product
 
 coco/disk-post::
 	decb copy -t -0 src/coco/basic/autoexec.bas "$(DISK),AUTOEXEC.BAS"
 	decb copy -b -2 $(NEWSLOAD_BIN) "$(DISK),NEWSLOAD.BIN"
-	decb copy -b -2 $(NEWS2_BIN) "$(DISK),NEWS2.BIN"
-	decb copy -b -2 $(NEWS3_BIN) "$(DISK),NEWS3.BIN"
+	decb copy -b -2 r2r/coco/news3.bin "$(DISK),NEWS3.BIN"
+	decb copy -b -2 r2r/coco/news2.bin "$(DISK),NEWS2.BIN"
+	decb copy -b -2 r2r/coco/news32.bin "$(DISK),NEWS32.BIN"
 endif
 
 ########################################
@@ -120,7 +127,7 @@ LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
 # Atari, Apple II and CoCo: they share the client in src/bitmap
 
 # propfont draws the proportional text: https://github.com/nwah/propfont
-PROPFONT_COMMIT = a98428b14e3a2ebaaefad69d98129f9a47b8aee8
+PROPFONT_COMMIT = 1e631189345f58f625ffe179ba106b17f3d0d455
 PROPFONT_DIR = $(CACHE_DIR)/propfont-$(PROPFONT_COMMIT)
 PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-$(PLATFORM).lib
 PROPFONT_URL = https://github.com/nwah/propfont/archive/$(PROPFONT_COMMIT).tar.gz
@@ -177,16 +184,17 @@ $(APPLE2_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefi
 	touch $@
 
 ########################################
-# CoCo customization for news2.bin and news3.bin
+# CoCo customization for the programs with proportional fonts
 
-ifneq ($(COCO_MODEL),)
-PROPFONT_COCO2 = $(PROPFONT_DIR)
+ifneq ($(COCO_BITMAP),)
 PROPFONT_COCO3 = $(PROPFONT_DIR)-coco3
-PROPFONT_COCO = $(PROPFONT_COCO$(COCO_MODEL))
-PROPFONT_COCO_LIB = $(PROPFONT_COCO)/build/libpropfont-coco.a
+PROPFONT_COCO = $(if $(filter news3,$(PRODUCT)),$(PROPFONT_COCO3),$(PROPFONT_DIR))
+# There is one without tables, which is a little slower and takes 1.75K less
+PROPFONT_COCO_NAME = propfont-coco$(if $(filter news32,$(PRODUCT)),-0k)
+PROPFONT_COCO_LIB = $(PROPFONT_COCO)/build/lib$(PROPFONT_COCO_NAME).a
 
-$(PROPFONT_COCO2)/build/libpropfont-coco.a: | $(PROPFONT_DIR)/Makefile
-	$(MAKE) -C $(PROPFONT_COCO2) TARGET=coco
+$(PROPFONT_DIR)/build/lib$(PROPFONT_COCO_NAME).a: | $(PROPFONT_DIR)/Makefile
+	$(MAKE) -C $(PROPFONT_DIR) build/$(@F)
 
 # propfont draws in the CoCo 2's 256x192. The patch makes that the CoCo 3's 320x192.
 $(PROPFONT_COCO3)/build/libpropfont-coco.a: src/coco3/propfont-320.patch | $(PROPFONT_DIR)/Makefile
@@ -196,10 +204,10 @@ $(PROPFONT_COCO3)/build/libpropfont-coco.a: src/coco3/propfont-320.patch | $(PRO
 	patch -d $(PROPFONT_COCO3) -p1 < $<
 	$(MAKE) -C $(PROPFONT_COCO3) TARGET=coco
 
-EXTRA_INCLUDE_COCO = src/coco$(COCO_MODEL) src/bitmap src/bitmap/cmoc src/bitmap/cmoc/include \
+EXTRA_INCLUDE_COCO = $(SRC_DIRS) src/bitmap/cmoc/include \
   $(PROPFONT_COCO)/src/cmoc
 EXTRA_C_DEPS_COCO = $(PROPFONT_COCO_LIB)
-LIBS_EXTRA_COCO = -L$(PROPFONT_COCO)/build -lpropfont-coco
+LIBS_EXTRA_COCO = -L$(PROPFONT_COCO)/build -l$(PROPFONT_COCO_NAME)
 
 # The fonts by columns
 COCO_FONTS = $(CACHE_DIR)/coco-fonts

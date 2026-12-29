@@ -46,10 +46,16 @@ void show_help(void) {
     finish();
 }
 
+#if SERIF_FONTS
+#define FONT_FAMILIES   "Adobe Helvetica, Times, Schoolbook"
+#else
+#define FONT_FAMILIES   "Adobe Helvetica"
+#endif
+
 static const struct row info[] = {
     { "Version",  VERSION ",  commit " GIT_VERSION },
     { "Text",     "propfont " PF_VERSION " by Noah Burney" },
-    { "Fonts",    "Adobe Helvetica, Times, Schoolbook" },
+    { "Fonts",    FONT_FAMILIES },
     { "Original", "Mad Pascal client by bocianu" }
 };
 
