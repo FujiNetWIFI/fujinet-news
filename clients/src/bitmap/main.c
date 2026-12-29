@@ -1,10 +1,11 @@
-/* FujiNews for the Atari 8-bit, in proportional type.
-   After the Mad Pascal client by bocianu. */
+/* FujiNews in proportional type, for machines with a bitmap: see platform.h in each one's folder.
+   After the Atari client in Mad Pascal by bocianu. */
 #include <string.h>
-#include <unistd.h>
+#include "fujinet-network.h"
 #include "propfont.h"
 #include "pf_wrap.h"
 #include "config.h"
+#include "fonts.h"
 #include "input.h"
 #include "news.h"
 #include "pages.h"
@@ -12,28 +13,21 @@
 #include "screen.h"
 #include "strings.h"
 
-static const char no_memory[] = "FujiNews needs more memory\n";
-
 /* The categories' cells, in bytes and lines */
 #define COLUMNS         3
 #define CELL_WIDTH      12
 #define CELL_HEIGHT     20
 #define CELLS_LEFT      2
 #define CELLS_TOP       104
+#define TITLE_X         134
 
 static char line[128];
 
 static void draw_category(unsigned char number, unsigned char selected) {
-    unsigned char column = CELLS_LEFT + number % COLUMNS * CELL_WIDTH;
-    unsigned char top = CELLS_TOP + number / COLUMNS * CELL_HEIGHT;
-
     strcpy(line, categories[number]);
     line[0] -= 'a' - 'A';
-    fill(column, top, CELL_WIDTH, CELL_HEIGHT - 4, selected ? 0xFF : 0);
-    pf_set_font(font_bold);
-    pf_set_mode(selected ? PF_INVERT : PF_COPY);
-    pf_draw(column * 8 + (CELL_WIDTH * 8 - pf_text_width(line)) / 2, top + 3, line);
-    pf_set_mode(PF_COPY);
+    box(CELLS_LEFT + number % COLUMNS * CELL_WIDTH, CELLS_TOP + number / COLUMNS * CELL_HEIGHT,
+        CELL_WIDTH, CELL_HEIGHT - 4, line, selected);
 }
 
 static void draw_menu(unsigned char category) {
@@ -43,9 +37,9 @@ static void draw_menu(unsigned char category) {
     clear_content();
     header("FujiNews " VERSION, 0);
     status("RETURN select    H help    S settings    I info", "ESC quit");
-    draw_logo(2, 24);
-    text(136, 28, font_bold, "News reader client");
-    text(136, 41, font_body, "Original by bocianu");
+    draw_logo(16, 24);
+    text(TITLE_X, 28, font_bold, "News reader client");
+    text(TITLE_X, 41, font_body, "Original by bocianu");
     text(16, 64, font_small, "Server: fujinet.online/8bitnews");
     text(16, 86, font_body, "Choose a category:");
     for (i = 0; i != CATEGORIES; ++i)
@@ -202,8 +196,14 @@ static void browse(unsigned char category) {
 int main(void) {
     unsigned char category = 0;
 
-    if (!news_init()) {
-        write(STDOUT_FILENO, no_memory, sizeof no_memory - 1);
+    if (!news_init())
+        return 1;
+    if (network_init() != FN_ERR_OK) {
+        set_body_font(0);
+        screen_on();
+        status("There is no FujiNet", "Press a key");
+        get_input();
+        screen_off();
         return 1;
     }
     load_config();

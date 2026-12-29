@@ -47,6 +47,8 @@ HIRESTXT_LIB =
 # Format: platform+=combo1,combo2
 PLATFORM_COMBOS = \
   c64+=commodore \
+  atari+=bitmap \
+  apple2+=bitmap \
   atari-pas+=atari \
   atarixe+=atari \
   msxrom+=msx \
@@ -93,17 +95,28 @@ LDFLAGS_EXTRA_C16 = -C src/c16/c16.cfg
 LDFLAGS_EXTRA_C16 = -C src/c64/c64.cfg
 
 ########################################
-# atari customization
+# Atari and Apple II: they share the client in src/bitmap
 
 # propfont draws the proportional text: https://github.com/nwah/propfont
 PROPFONT_COMMIT = a98428b14e3a2ebaaefad69d98129f9a47b8aee8
 PROPFONT_DIR = $(CACHE_DIR)/propfont-$(PROPFONT_COMMIT)
-PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-atari.lib
+PROPFONT_LIB = $(PROPFONT_DIR)/build/propfont-$(PLATFORM).lib
 PROPFONT_URL = https://github.com/nwah/propfont/archive/$(PROPFONT_COMMIT).tar.gz
 
+$(PROPFONT_DIR)/Makefile:
+	mkdir -p $(CACHE_DIR)
+	curl -sSfL $(PROPFONT_URL) | tar -xz -C $(CACHE_DIR)
+	touch $@
+
+$(PROPFONT_LIB): | $(PROPFONT_DIR)/Makefile
+	$(MAKE) -C $(PROPFONT_DIR) TARGET=$(PLATFORM)
+
+########################################
+# Atari customization
+
 CFLAGS_EXTRA_ATARI = -Cl
-EXTRA_INCLUDE_ATARI = $(PROPFONT_DIR)/src/cc65
-ASFLAGS_EXTRA_ATARI = --bin-include-dir src/atari/fonts
+EXTRA_INCLUDE_ATARI = src/atari src/bitmap $(PROPFONT_DIR)/src/cc65
+ASFLAGS_EXTRA_ATARI = --bin-include-dir src/bitmap/fonts
 EXTRA_C_DEPS_ATARI = $(PROPFONT_LIB)
 LIBS_EXTRA_ATARI = $(PROPFONT_LIB)
 
@@ -112,13 +125,31 @@ LIBS_EXTRA_ATARI = $(PROPFONT_LIB)
 LDFLAGS_EXTRA_ATARI = -Wl -D,__RESERVED_MEMORY__=0x1BF0,-D,__STACKSIZE__=0x200 \
   -m $(OBJ_DIR)/news.map
 
-$(PROPFONT_LIB):
-	mkdir -p $(CACHE_DIR)
-	curl -sSfL $(PROPFONT_URL) | tar -xz -C $(CACHE_DIR)
-	$(MAKE) -C $(PROPFONT_DIR) TARGET=atari
-
 # In front of the program goes a part that turns off BASIC before the rest loads
 atari/executable-post::
 	cl65 -t none -o $(OBJ_DIR)/nobasic.xex src/atari/loader/nobasic.s
 	cat $(OBJ_DIR)/nobasic.xex $(EXECUTABLE) > $(OBJ_DIR)/whole.xex
 	mv $(OBJ_DIR)/whole.xex $(EXECUTABLE)
+
+########################################
+# Apple II customization
+
+CFLAGS_EXTRA_APPLE2 = -Cl
+EXTRA_INCLUDE_APPLE2 = src/apple2 src/bitmap $(PROPFONT_DIR)/src/cc65
+EXTRA_C_DEPS_APPLE2 = $(PROPFONT_LIB)
+LIBS_EXTRA_APPLE2 = $(PROPFONT_LIB)
+
+# The program goes above the hi-res page, and up to ProDOS. propfont.cfg gives it more zero page.
+LDFLAGS_EXTRA_APPLE2 = -C $(PROPFONT_DIR)/src/apple2/propfont.cfg --start-addr 0x4000 \
+  -Wl -D,__HIMEM__=0xBF00,-D,__STACKSIZE__=0x400 -m $(OBJ_DIR)/news.map
+
+# The screen has 7 pixels in a byte, so the fonts have to be converted
+APPLE2_FONTS = $(CACHE_DIR)/apple2-fonts
+ASFLAGS_EXTRA_APPLE2 = --bin-include-dir $(APPLE2_FONTS)
+EXTRA_S_DEPS_APPLE2 = $(APPLE2_FONTS)/done
+$(APPLE2_FONTS)/done: $(wildcard src/bitmap/fonts/*.pf) | $(PROPFONT_DIR)/Makefile
+	mkdir -p $(APPLE2_FONTS)
+	for f in $(wildcard src/bitmap/fonts/*.pf); do \
+	  python3 $(PROPFONT_DIR)/tools/pf7.py $$f $(APPLE2_FONTS)/$$(basename $$f) || exit 1; \
+	done
+	touch $@

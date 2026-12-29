@@ -12,8 +12,6 @@
 /* An article is asked for as pages of one long line. The buffer also has to hold its title,
    date, source and page number. */
 #define FIELDS_SIZE     512
-#define MIN_PART        1000
-#define MAX_PART        8000
 
 const char *const categories[CATEGORIES] = {
     "top", "world", "science", "business", "technology", "health", "entertainment",
@@ -34,16 +32,7 @@ static char *next;              /* the field to read */
 static const char bad_reply[] = "The server's reply makes no sense";
 
 unsigned char news_init(void) {
-    size_t size = _heapmaxavail();
-
-    if (size > MAX_PART + FIELDS_SIZE)
-        size = MAX_PART + FIELDS_SIZE;
-    if (size < MIN_PART + FIELDS_SIZE)
-        return 0;
-    /* malloc needs some of it for itself */
-    size -= 16;
-    buffer_size = size;
-    buffer = malloc(size);
+    buffer = news_memory(&buffer_size);
     news_lend(0);
     return buffer != 0;
 }
@@ -77,7 +66,7 @@ static const char *fetch(void) {
     int length = -1;
     unsigned char error;
 
-    spinning = 1;
+    busy(1);
     error = network_open(url, OPEN_MODE_HTTP_GET, OPEN_TRANS_NONE);
     if (error == FN_ERR_OK) {
         length = network_read(url, (uint8_t *)buffer, part_size + FIELDS_SIZE - 1);
@@ -85,7 +74,7 @@ static const char *fetch(void) {
             error = -length;
     }
     network_close(url);
-    spinning = 0;
+    busy(0);
     if (length < 0) {
         put_number(put(message, "Network error "), error);
         return message;
@@ -123,7 +112,7 @@ const char *get_headlines(unsigned char category, unsigned page) {
     return headline_count ? 0 : "No headlines";
 }
 
-/* Make paragraphs of the article's text: one '\n' between them, and one space between words.
+/* Make paragraphs of the article's text: one NEWLINE_CHAR between them, and one space between words.
    It only gets shorter, so it can stay where it is. */
 static void tidy(char *text) {
     char *to = text;
@@ -131,7 +120,7 @@ static void tidy(char *text) {
 
     for (; (c = *text) != 0; ++text) {
         if (c == LINE_FEED) {
-            gap = '\n';
+            gap = NEWLINE_CHAR;
         } else if (c <= ' ') {
             if (!gap)
                 gap = ' ';

@@ -8,6 +8,10 @@
 
 #define LEFT            (MARGIN + 6)
 
+/* The box that calls out FujiNet.online, in bytes */
+#define CALL_COLUMN     (134 / PIXELS)
+#define CALL_BYTES      (98 / PIXELS)
+
 /* The makefiles define GIT_VERSION: the commit, with a * if there were changes since */
 
 struct row {
@@ -35,19 +39,10 @@ static void finish(void) {
 }
 
 void show_help(void) {
-    static const struct row help[] = {
-        { "Arrow keys or joystick", "move, and turn pages" },
-        { "RETURN or fire",         "open" },
-        { "SPACE",                  "next headline or page" },
-        { "ESC, or hold fire",      "go back" },
-        { "SELECT",                 "change the colors" },
-        { "S",                      "settings, from the menu" },
-        { "I",                      "about FujiNews, from the menu" },
-        { "H or HELP",              "this page, from the menu" }
-    };
+    static const struct row help[] = { HELP_ROWS };
 
     start("Help");
-    rows(help, sizeof help / sizeof help[0], 24, 156);
+    rows(help, sizeof help / sizeof help[0], 24, HELP_X);
     finish();
 }
 
@@ -66,13 +61,14 @@ void show_info(void) {
     text(76, 78, font_small, "from the X Window System");
     rows(info + 3, 1, 96, 76);
 
-    fill(0, 118, LINE_BYTES, 1, 0xFF);
-    draw_logo(2, 130);
-    text(136, 133, font_body, "All made possible by");
-    fill(16, 146, 12, 16, 0xFF);
-    pf_set_mode(PF_INVERT);
-    text(142, 149, font_bold, "FujiNet.online");
-    pf_set_mode(PF_COPY);
+#ifdef ORIGINAL_NOTE
+    text(76, 108, font_small, ORIGINAL_NOTE);
+#endif
+
+    fill(0, 122, LINE_BYTES, 1, 1);
+    draw_logo(16, 134);
+    text(CALL_COLUMN * PIXELS, 137, font_body, "All made possible by");
+    box(CALL_COLUMN, 150, CALL_BYTES, 16, "FujiNet.online", 1);
     finish();
 }
 
@@ -87,27 +83,20 @@ void show_info(void) {
 
 static const char sample[] =
     "Your news will look like this. The quick brown fox jumps over the lazy dog, while 64K "
-    "of memory was \"more than enough\" in 1983.\n"
+    "of memory was \"more than enough\" in 1983." NEWLINE
     "Pack my box with five dozen liquor jugs! How quickly daft jumping zebras vex: 0123456789, "
-    "(50%) & $2,000.\n"
+    "(50%) & $2,000." NEWLINE
     "Sphinx of black quartz, judge my vow. A good typeface is easy to read for a whole page, "
-    "so pick the one that you like best, and it will be used for every article from now on.";
-
-static void draw_setting(unsigned char y, const char *value, unsigned char selected) {
-    fill(BOX_COLUMN, y, BOX_BYTES, BOX_HEIGHT, selected ? 0xFF : 0);
-    pf_set_mode(selected ? PF_INVERT : PF_COPY);
-    text(BOX_COLUMN * 8 + 8, y + 2, font_bold, value);
-    pf_set_mode(PF_COPY);
-}
+    "so pick the one that you like best.";
 
 static void draw_settings(unsigned char row) {
-    draw_setting(FONT_ROW, font_names[font], row == 0);
-    draw_setting(COLORS_ROW, theme_names[theme], row != 0);
+    box(BOX_COLUMN, FONT_ROW, BOX_BYTES, BOX_HEIGHT, font_names[font], row == 0);
+    box(BOX_COLUMN, COLORS_ROW, BOX_BYTES, BOX_HEIGHT, theme_names[theme], row != 0);
 }
 
 static void draw_sample(void) {
     fill(0, SAMPLE_TOP, LINE_BYTES, CONTENT_BOTTOM - SAMPLE_TOP, 0);
-    text(MARGIN, SAMPLE_TOP, font_bold, "Atari Readers Get a Choice of Fonts");
+    text(MARGIN, SAMPLE_TOP, font_bold, "News Readers Get a Choice of Fonts");
     draw_body(sample, SAMPLE_TOP + 16);
 }
 
@@ -118,8 +107,8 @@ void show_settings(void) {
     start("Settings");
     status("UP, DOWN: choose    LEFT, RIGHT: change", "ESC done");
     text(LEFT, FONT_ROW + 2, font_bold, "Font");
-    text(LEFT, COLORS_ROW + 2, font_bold, "Colors");
-    fill(0, RULE, LINE_BYTES, 1, 0xFF);
+    text(LEFT, COLORS_ROW + 2, font_bold, THEME_LABEL);
+    fill(0, RULE, LINE_BYTES, 1, 1);
     draw_settings(row);
     draw_sample();
     for (;;) {
