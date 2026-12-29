@@ -1,0 +1,88 @@
+propfont for the CoCo 3's 320x192 screen: lines of 40 bytes, and x coordinates over 255. Its
+tables are where the disk's buffers were, from $0600 to $0DFF.
+
+--- a/src/cmoc/propfont.asm
++++ b/src/cmoc/propfont.asm
+@@ -19,7 +19,7 @@
+ PF_TABLES equ   2               ; K of shift tables, rounded up: 2 or 0
+         ENDC
+ 
+-STRIDE  equ 32
++STRIDE  equ 40
+ BIAS    equ 128                 ; makes the offsets of rows 0-7 fit in 8 bits
+ 
+ * The direct page. The 7 pages after it are the tables: page n has byte >> n, at
+@@ -91,7 +91,7 @@
+ rmask   rmb     1
+ pf_i_dpage
+ dpage   rmb     1               ; page of the direct page
+-work    rmb     WORK+255        ; used from the first page boundary
++work    equ     $0600           ; the disk's buffers, which must begin a page
+         ENDSECTION
+ 
+         SECTION code
+@@ -155,11 +155,13 @@
+         rts
+ sc_ok   ldd     >pf_clip_r
+         subd    #1
+-        tfr     b,a
+-        lsra
+-        lsra
+-        lsra
+-        sta     >rcol
++        pshs    b
++        lsra                    ; column = x / 8, and x has 9 bits
++        rorb
++        lsrb
++        lsrb
++        stb     >rcol
++        puls    b
+         andb    #7
+         ldx     #endmask+1
+         ldb     b,x
+@@ -307,11 +309,13 @@
+         cmpd    >pf_clip_l      ; the left edge: the text's or the rectangle's
+         bge     dr_edge
+         ldd     >pf_clip_l
+-dr_edge tfr     b,a
++dr_edge pshs    b
+         lsra
+-        lsra
+-        lsra
+-        sta     <lcol
++        rorb
++        lsrb
++        lsrb
++        stb     <lcol
++        puls    b
+         andb    #7
+         ldx     #startmask
+         ldb     b,x
+--- a/src/cmoc/propfont.h
++++ b/src/cmoc/propfont.h
+@@ -1,4 +1,4 @@
+-/* propfont: fast proportional text for the CoCo's PMODE 4, 256x192 (cmoc) */
++/* propfont: fast proportional text for the CoCo 3's 320x192 in two colors (cmoc) */
+ #ifndef PROPFONT_H
+ #define PROPFONT_H
+ 
+@@ -7,7 +7,7 @@
+ #define PF_VERSION_MINOR  3
+ #define PF_VERSION_PATCH  0
+ 
+-#define PF_SCREEN_WIDTH   256
++#define PF_SCREEN_WIDTH   320
+ #define PF_SCREEN_HEIGHT  192
+ 
+ #define PF_OR      0  /* set text pixels, keep the background */
+--- a/src/cmoc/propfont.inc
++++ b/src/cmoc/propfont.inc
+@@ -6,7 +6,7 @@
+ PF_VERSION_MINOR equ 3
+ PF_VERSION_PATCH equ 0
+ 
+-PF_SCREEN_WIDTH  equ 256
++PF_SCREEN_WIDTH  equ 320
+ PF_SCREEN_HEIGHT equ 192
+ 
+         IFNDEF PF_CORE

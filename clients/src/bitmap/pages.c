@@ -38,31 +38,56 @@ static void finish(void) {
     get_input();
 }
 
-void show_help(void) {
-    static const struct row help[] = { HELP_ROWS };
+static const struct row help[] = { HELP_ROWS };
 
+void show_help(void) {
     start("Help");
     rows(help, sizeof help / sizeof help[0], 24, HELP_X);
     finish();
 }
 
+#if SERIF_FONTS
+#define FONT_FAMILIES   "Adobe Helvetica, Times, Schoolbook"
+#else
+#define FONT_FAMILIES   "Adobe Helvetica"
+#endif
+
+static const struct row info[] = {
+    { "Version",  VERSION ",  commit " GIT_VERSION },
+    { "Text",     "propfont " PF_VERSION " by Noah Burney" },
+    { "Fonts",    FONT_FAMILIES },
+    { "Original", "Mad Pascal client by bocianu" }
+};
+
+/* One more row makes them closer together */
+#ifdef SYSTEM
+#define INFO_TOP        14
+#define INFO_GAP        14
+#define TEXT_Y          (INFO_TOP + 2 * INFO_GAP)
+#else
+#define INFO_TOP        18
+#define INFO_GAP        18
+#define TEXT_Y          (INFO_TOP + INFO_GAP)
+#endif
+#define NOTE_GAP        12
+#define FONTS_Y         (TEXT_Y + NOTE_GAP + INFO_GAP)
+#define ORIGINAL_Y      (FONTS_Y + NOTE_GAP + INFO_GAP)
+#define INFO_X          76
+
 void show_info(void) {
-    static const struct row info[] = {
-        { "Version",  VERSION ",  commit " GIT_VERSION },
-        { "Text",     "propfont " PF_VERSION " by Noah Burney" },
-        { "Fonts",    "Adobe Helvetica, Times, Schoolbook" },
-        { "Original", "Mad Pascal client by bocianu" }
-    };
-
     start("Info");
-    rows(info, 2, 18, 76);
-    text(76, 48, font_small, "github.com/nwah/propfont,  MIT License");
-    rows(info + 2, 1, 66, 76);
-    text(76, 78, font_small, "from the X Window System");
-    rows(info + 3, 1, 96, 76);
-
+    rows(info, 1, INFO_TOP, INFO_X);
+#ifdef SYSTEM
+    text(LEFT, INFO_TOP + INFO_GAP, font_bold, "System");
+    text(INFO_X, INFO_TOP + INFO_GAP, font_body, SYSTEM);
+#endif
+    rows(info + 1, 1, TEXT_Y, INFO_X);
+    text(INFO_X, TEXT_Y + NOTE_GAP, font_small, "github.com/nwah/propfont,  MIT License");
+    rows(info + 2, 1, FONTS_Y, INFO_X);
+    text(INFO_X, FONTS_Y + NOTE_GAP, font_small, "from the X Window System");
+    rows(info + 3, 1, ORIGINAL_Y, INFO_X);
 #ifdef ORIGINAL_NOTE
-    text(76, 108, font_small, ORIGINAL_NOTE);
+    text(INFO_X, ORIGINAL_Y + NOTE_GAP, font_small, ORIGINAL_NOTE);
 #endif
 
     fill(0, 122, LINE_BYTES, 1, 1);
@@ -105,47 +130,50 @@ void show_settings(void) {
     signed char step;
 
     start("Settings");
-    status("UP, DOWN: choose    LEFT, RIGHT: change", "ESC done");
+    status("UP, DOWN: choose    LEFT, RIGHT: change", BACK_KEY " done");
     text(LEFT, FONT_ROW + 2, font_bold, "Font");
     text(LEFT, COLORS_ROW + 2, font_bold, THEME_LABEL);
     fill(0, RULE, LINE_BYTES, 1, 1);
     draw_settings(row);
     draw_sample();
+    /* No continue in the switch: cmoc 0.1.97 leaves it out, and goes on with the next case */
     for (;;) {
-        step = 1;
+        step = 0;
         switch (get_input()) {
             case I_QUIT:
             case I_ENTER:
                 status("Saving...", 0);
+                show_changes();
                 save_config();
                 return;
             case I_UP:
             case I_DOWN:
                 row ^= 1;
                 draw_settings(row);
-                continue;
+                break;
             case I_THEME:
                 change_theme(1);
                 show_as_page();
                 draw_settings(row);
-                continue;
+                break;
             case I_LEFT:
                 step = -1;
                 break;
             case I_RIGHT:
             case I_SPACE:
+                step = 1;
                 break;
-            default:
-                continue;
         }
-        if (row == 0) {
-            change_font(step);
-            draw_settings(row);
-            draw_sample();
-        } else {
-            change_theme(step);
-            show_as_page();
-            draw_settings(row);
+        if (step != 0) {
+            if (row == 0) {
+                change_font(step);
+                draw_settings(row);
+                draw_sample();
+            } else {
+                change_theme(step);
+                show_as_page();
+                draw_settings(row);
+            }
         }
     }
 }

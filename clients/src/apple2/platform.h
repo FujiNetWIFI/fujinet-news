@@ -4,6 +4,7 @@
 
 #define WIDTH           280
 #define PIXELS          7
+#define LINE_BYTES      40
 
 /* Hi-res has no colors to use, so what stands out is inverted: the bars, the box and the
    highlighted headline. paper is $7F when the page is black on white, or 0. */
@@ -27,6 +28,15 @@ extern unsigned char paper;
 #define ROM_FONT        0
 
 #define busy(on)
+#define READ_NEWS       network_read
+
+#define ENTER_KEY       "RETURN"
+#define BACK_KEY        "ESC"
+
+/* The menu's cells, in bytes, and the text next to its logo */
+#define CELL_WIDTH      12
+#define CELLS_LEFT      2
+#define TITLE_X         134
 
 #define HELP_X          146
 #define HELP_ROWS \

@@ -7,7 +7,10 @@
 #define HEIGHT_BITS     0x7F
 
 const char *const font_names[FONTS] = {
-    "Helvetica", "Helvetica Small", "Helvetica Bold", "Times", "Schoolbook",
+    "Helvetica", "Helvetica Small", "Helvetica Bold",
+#if SERIF_FONTS
+    "Times", "Schoolbook",
+#endif
 #if ROM_FONT
     "Atari"
 #endif
@@ -15,13 +18,19 @@ const char *const font_names[FONTS] = {
 
 /* 0: made from the characters in the Atari's ROM. The others have none we can read. */
 static const unsigned char *const fonts[FONTS] = {
-    font_body, font_small, font_bold, font_times, font_schoolbook,
+    font_body, font_small, font_bold,
+#if SERIF_FONTS
+    font_times, font_schoolbook,
+#endif
 #if ROM_FONT
     0
 #endif
 };
 static const unsigned char spacings[FONTS] = {
-    12, 11, 12, 12, 12,
+    12, 11, 12,
+#if SERIF_FONTS
+    12, 12,
+#endif
 #if ROM_FONT
     10
 #endif

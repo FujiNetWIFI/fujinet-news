@@ -29,7 +29,7 @@ static const char *body(const char *from, unsigned char y, unsigned char draw) {
     while (*from && y <= CONTENT_BOTTOM - body_height) {
         from = pf_wrap(line, sizeof line, from, TEXT_WIDTH);
         if (draw)
-            pf_draw(MARGIN, y, line);
+            draw_text(MARGIN, y, line);
         y += body_spacing;
         if (from[-1] == NEWLINE_CHAR)
             y += PARAGRAPH_GAP;
@@ -50,7 +50,7 @@ static unsigned char title(unsigned char draw) {
     while (*rest && lines != TITLE_LINES) {
         rest = pf_wrap(line, sizeof line, rest, TEXT_WIDTH);
         if (draw)
-            pf_draw(MARGIN, y, line);
+            draw_text(MARGIN, y, line);
         y += TITLE_SPACING;
         ++lines;
     }
@@ -88,7 +88,7 @@ static void show_page(unsigned char page) {
     }
     end = put_number(put(end, "Page "), page + 1);
     put_number(put(end, "/"), page_count);
-    status("SPACE next   ESC back", pages_text);
+    status("SPACE next   " BACK_KEY " back", pages_text);
     if (page == 0 && article.part == 1)
         title(1);
     body(pages[page], top_of(page), 1);
@@ -113,7 +113,7 @@ static unsigned char load(unsigned part) {
 }
 
 void read_article(const char *article_id) {
-    unsigned char page = 0;
+    unsigned char page = 0, turned;
     unsigned part;
 
     strncpy(id, article_id, sizeof id - 1);
@@ -122,18 +122,21 @@ void read_article(const char *article_id) {
     if (!load(1))
         return;
     show_page(0);
+    /* No continue in the switch: see show_settings */
     for (;;) {
+        turned = 0;
         switch (get_input()) {
             case I_QUIT:
                 return;
             case I_THEME:
                 change_theme(1);
                 show_as_page();
-                continue;
+                break;
             case I_RIGHT:
             case I_DOWN:
             case I_SPACE:
             case I_ENTER:
+                turned = 1;
                 if (++page == page_count) {
                     page = 0;
                     if (article.parts > 1) {
@@ -145,6 +148,7 @@ void read_article(const char *article_id) {
                 break;
             case I_LEFT:
             case I_UP:
+                turned = 1;
                 if (page == 0) {
                     if (article.parts > 1) {
                         part = article.part == 1 ? article.parts : article.part - 1;
@@ -155,9 +159,8 @@ void read_article(const char *article_id) {
                 }
                 --page;
                 break;
-            default:
-                continue;
         }
-        show_page(page);
+        if (turned)
+            show_page(page);
     }
 }

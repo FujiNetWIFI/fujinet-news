@@ -13,13 +13,10 @@
 #include "screen.h"
 #include "strings.h"
 
-/* The categories' cells, in bytes and lines */
+/* The categories' cells. platform.h has their width. */
 #define COLUMNS         3
-#define CELL_WIDTH      12
 #define CELL_HEIGHT     20
-#define CELLS_LEFT      2
 #define CELLS_TOP       104
-#define TITLE_X         134
 
 static char line[128];
 
@@ -36,7 +33,7 @@ static void draw_menu(unsigned char category) {
     show_as_page();
     clear_content();
     header("FujiNews " VERSION, 0);
-    status("RETURN select    H help    S settings    I info", "ESC quit");
+    status(ENTER_KEY " select    H help    S settings    I info", BACK_KEY " quit");
     draw_logo(16, 24);
     text(TITLE_X, 28, font_bold, "News reader client");
     text(TITLE_X, 41, font_body, "Original by bocianu");
@@ -105,10 +102,10 @@ static void draw_headline(unsigned char number) {
     pf_set_font(font_small);
     rest = pf_wrap(line, sizeof line, headlines[number].title, TEXT_WIDTH);
     if (rest == 0 || *rest == 0) {
-        pf_draw(MARGIN, y + 5, line);
+        draw_text(MARGIN, y + 5, line);
         return;
     }
-    pf_draw(MARGIN, y, line);
+    draw_text(MARGIN, y, line);
     rest = pf_wrap(line, sizeof line - 3, rest, TEXT_WIDTH);
     if (rest && *rest) {
         length = strlen(line);
@@ -116,7 +113,7 @@ static void draw_headline(unsigned char number) {
             strcpy(line + length, "...");
         } while (pf_text_width(line) > TEXT_WIDTH && --length);
     }
-    pf_draw(MARGIN, y + 11, line);
+    draw_text(MARGIN, y + 11, line);
 }
 
 static void select_headline(unsigned char number) {
@@ -208,6 +205,10 @@ int main(void) {
     }
     load_config();
     screen_on();
+#ifdef OPENING
+    draw_menu(category);
+    OPENING;
+#endif
     while (choose_category(&category)) {
         browse(category);
         save_config();
